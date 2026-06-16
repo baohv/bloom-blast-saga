@@ -1,0 +1,15 @@
+{
+  "issues": [],
+  "warnings": [
+    "File node file:src/audio/Synth.js not in any layer",
+    "File node config:PWAManifest not in any layer",
+    "File node file:.understand-anything/.understandignore not in any layer",
+    "File node config:IgnorePatterns not in any layer"
+  ],
+  "stats": {
+    "totalNodes": 172,
+    "totalEdges": 253,
+    "totalLayers": 8,
+    "tourSteps": 10
+  }
+}

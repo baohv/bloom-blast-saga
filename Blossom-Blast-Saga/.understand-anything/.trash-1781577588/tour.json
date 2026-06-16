@@ -1,0 +1,103 @@
+[
+  {
+    "order": 1,
+    "title": "Game Overview",
+    "description": "A web-based connect-flower puzzle game built with Vanilla JS.",
+    "nodeIds": [
+      "file:docs/game-logic.md",
+      "file:index.html"
+    ]
+  },
+  {
+    "order": 2,
+    "title": "Entry Point & Bootstrap",
+    "description": "Game boots from index.html, main.js wires everything.",
+    "nodeIds": [
+      "file:index.html",
+      "module:src/main.js",
+      "module:src/config.js"
+    ]
+  },
+  {
+    "order": 3,
+    "title": "Core Infrastructure",
+    "description": "EventBus, GameLoop, SceneManager, SaveManager.",
+    "nodeIds": [
+      "module:src/core/EventBus.js",
+      "module:src/core/GameLoop.js",
+      "module:src/core/SceneManager.js",
+      "module:src/core/SaveManager.js"
+    ]
+  },
+  {
+    "order": 4,
+    "title": "Puzzle Mechanics",
+    "description": "Board, Tiles, MatchDetector, BloomMeter, ChainBonus, PowerUp.",
+    "nodeIds": [
+      "module:src/puzzle/Board.js",
+      "module:src/puzzle/Tile.js",
+      "module:src/puzzle/MatchDetector.js",
+      "module:src/puzzle/BloomMeter.js",
+      "module:src/puzzle/ChainBonus.js",
+      "module:src/puzzle/PowerUp.js"
+    ]
+  },
+  {
+    "order": 5,
+    "title": "Input & Controls",
+    "description": "Pointer Events drag-to-connect handler.",
+    "nodeIds": [
+      "module:src/input/InputManager.js"
+    ]
+  },
+  {
+    "order": 6,
+    "title": "Canvas Rendering",
+    "description": "Renderer, BoardRenderer, UIRenderer, ParticleSystem.",
+    "nodeIds": [
+      "module:src/render/Renderer.js",
+      "module:src/render/BoardRenderer.js",
+      "module:src/render/UIRenderer.js",
+      "module:src/render/ParticleSystem.js"
+    ]
+  },
+  {
+    "order": 7,
+    "title": "Scene Flow",
+    "description": "GameplayScene, MenuScene, LevelIntroScene, LevelCompleteScene.",
+    "nodeIds": [
+      "module:src/scenes/GameplayScene.js",
+      "module:src/scenes/MenuScene.js",
+      "module:src/scenes/LevelIntroScene.js",
+      "module:src/scenes/LevelCompleteScene.js"
+    ]
+  },
+  {
+    "order": 8,
+    "title": "Audio & Effects",
+    "description": "Web Audio procedural SFX and tween engine.",
+    "nodeIds": [
+      "module:src/audio/Synth.js",
+      "module:src/audio/AudioManager.js",
+      "module:src/render/Tween.js"
+    ]
+  },
+  {
+    "order": 9,
+    "title": "Seasonal Themes",
+    "description": "Spring rules strategy pattern.",
+    "nodeIds": [
+      "module:src/seasons/SeasonManager.js",
+      "module:src/seasons/SpringRules.js"
+    ]
+  },
+  {
+    "order": 10,
+    "title": "Data & PWA",
+    "description": "Level definitions and PWA support.",
+    "nodeIds": [
+      "file:src/data/levels.js",
+      "file:sw.js"
+    ]
+  }
+]

@@ -1,0 +1,89 @@
+[
+  {
+    "id": "layer:bootstrap-entry",
+    "name": "Bootstrap & Entry",
+    "description": "Application entry point, global constants, and root configuration.",
+    "nodeIds": [
+      "module:src/main.js",
+      "module:src/config.js",
+      "file:index.html",
+      "file:manifest.json",
+      "file:sw.js"
+    ]
+  },
+  {
+    "id": "layer:core-infrastructure",
+    "name": "Core Infrastructure",
+    "description": "Foundation modules.",
+    "nodeIds": [
+      "module:src/core/EventBus.js",
+      "module:src/core/GameLoop.js",
+      "module:src/core/SceneManager.js",
+      "module:src/core/SaveManager.js",
+      "module:src/render/Tween.js"
+    ]
+  },
+  {
+    "id": "layer:puzzle-mechanics",
+    "name": "Puzzle Mechanics",
+    "description": "Core game logic.",
+    "nodeIds": [
+      "module:src/puzzle/Tile.js",
+      "module:src/puzzle/Board.js",
+      "module:src/puzzle/MatchDetector.js",
+      "module:src/puzzle/BloomMeter.js",
+      "module:src/puzzle/ChainBonus.js",
+      "module:src/puzzle/PowerUp.js",
+      "module:src/input/InputManager.js"
+    ]
+  },
+  {
+    "id": "layer:seasonal-themes",
+    "name": "Seasonal Themes",
+    "description": "Seasonal rule system.",
+    "nodeIds": [
+      "module:src/seasons/SeasonManager.js",
+      "module:src/seasons/SpringRules.js"
+    ]
+  },
+  {
+    "id": "layer:rendering",
+    "name": "Rendering & UI",
+    "description": "Canvas rendering pipeline.",
+    "nodeIds": [
+      "module:src/render/Renderer.js",
+      "module:src/render/BoardRenderer.js",
+      "module:src/render/UIRenderer.js",
+      "module:src/render/ParticleSystem.js"
+    ]
+  },
+  {
+    "id": "layer:scenes",
+    "name": "Scenes & Flow",
+    "description": "Scene lifecycle management.",
+    "nodeIds": [
+      "module:src/scenes/MenuScene.js",
+      "module:src/scenes/LevelIntroScene.js",
+      "module:src/scenes/GameplayScene.js",
+      "module:src/scenes/LevelCompleteScene.js"
+    ]
+  },
+  {
+    "id": "layer:audio",
+    "name": "Audio System",
+    "description": "Procedural audio via Web Audio API.",
+    "nodeIds": [
+      "module:src/audio/Synth.js",
+      "module:src/audio/AudioManager.js"
+    ]
+  },
+  {
+    "id": "layer:data-content",
+    "name": "Data & Content",
+    "description": "Level definitions and documentation.",
+    "nodeIds": [
+      "file:src/data/levels.js",
+      "file:docs/game-logic.md"
+    ]
+  }
+]

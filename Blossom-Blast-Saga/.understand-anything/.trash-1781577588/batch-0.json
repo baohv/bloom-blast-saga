@@ -1,0 +1,1212 @@
+{
+  "batchId": "batch-0",
+  "batchLabel": "core-modules-scenes-puzzle-render-audio-input-seasons",
+  "project": "Blossom-Blast-Saga",
+  "nodes": [
+    {
+      "id": "module:src/main.js",
+      "type": "module",
+      "name": "main.js",
+      "file": "src/main.js",
+      "properties": {
+        "description": "Entry point that wires Renderer, SceneManager, scenes, AudioManager, and the game loop together. Sets up canvas sizing, event bus subscriptions for scene transitions, and click relay. Deferred audio init for browser autoplay policies.",
+        "imports": ["src/core/EventBus.js", "src/core/GameLoop.js", "src/core/SceneManager.js", "src/render/Renderer.js", "src/audio/AudioManager.js", "src/scenes/MenuScene.js", "src/scenes/LevelIntroScene.js", "src/scenes/GameplayScene.js", "src/scenes/LevelCompleteScene.js", "src/data/levels.js", "src/core/SaveManager.js"],
+        "role": "bootstrap"
+      }
+    },
+    {
+      "id": "module:src/config.js",
+      "type": "module",
+      "name": "config.js",
+      "file": "src/config.js",
+      "properties": {
+        "description": "Central game constants: board dimensions, flower types and colors, match thresholds, bloom capacity, chain fill rates, tile size, grid offsets, star thresholds, animation durations, fall speed.",
+        "role": "configuration"
+      }
+    },
+    {
+      "id": "module:src/core/EventBus.js",
+      "type": "module",
+      "name": "EventBus.js",
+      "file": "src/core/EventBus.js",
+      "properties": {
+        "description": "Publish-subscribe event system singleton. Decouples game systems via named events: on(), off(), emit(), clear(). Used as primary inter-component communication channel.",
+        "role": "infrastructure"
+      }
+    },
+    {
+      "id": "module:src/core/GameLoop.js",
+      "type": "module",
+      "name": "GameLoop.js",
+      "file": "src/core/GameLoop.js",
+      "properties": {
+        "description": "requestAnimationFrame-based game loop with delta-time capping (DT_CAP=100ms) to prevent physics blowup after tab-switch. Exposes update(dt) and render() hooks.",
+        "role": "infrastructure"
+      }
+    },
+    {
+      "id": "module:src/core/SceneManager.js",
+      "type": "module",
+      "name": "SceneManager.js",
+      "file": "src/core/SceneManager.js",
+      "properties": {
+        "description": "Scene lifecycle manager: register scenes by name, switch between them (calling exit on old, not auto-calling enter), delegate update/render to active scene. Scene contract: {enter(), update(dt), render(ctx), exit()}.",
+        "role": "infrastructure"
+      }
+    },
+    {
+      "id": "module:src/core/SaveManager.js",
+      "type": "module",
+      "name": "SaveManager.js",
+      "file": "src/core/SaveManager.js",
+      "properties": {
+        "description": "LocalStorage persistence singleton. Stores level progress (stars per level), coin balance, and settings (sfx/music volume). Merges with defaults, lazy-loads from storage, auto-persists on writes.",
+        "role": "persistence"
+      }
+    },
+    {
+      "id": "module:src/scenes/MenuScene.js",
+      "type": "module",
+      "name": "MenuScene.js",
+      "file": "src/scenes/MenuScene.js",
+      "properties": {
+        "description": "Title screen showing 'Bloom Blast Saga' with animated floating petals (20 pastel ellipses with sinusoidal drift), a decorative flower frame, and a Play button. Listens for canvas-click on EventBus.",
+        "role": "scene"
+      }
+    },
+    {
+      "id": "module:src/scenes/LevelIntroScene.js",
+      "type": "module",
+      "name": "LevelIntroScene.js",
+      "file": "src/scenes/LevelIntroScene.js",
+      "properties": {
+        "description": "Brief 2-second overlay showing 'Level N' and objective. Animates in with scale/alpha, auto-emits 'intro-complete' on EventBus after INTRO_DURATION ms.",
+        "role": "scene"
+      }
+    },
+    {
+      "id": "module:src/scenes/GameplayScene.js",
+      "type": "module",
+      "name": "GameplayScene.js",
+      "file": "src/scenes/GameplayScene.js",
+      "properties": {
+        "description": "Main gameplay orchestrator (1174 lines). Manages Board, MatchDetector, BloomMeter, InputManager, score, moves, and a phase state machine: input to match to animate to chain bonus to bloom check to fill gaps to cascade check to win/loss. Emits events for sound, bloom, and level completion.",
+        "role": "scene"
+      }
+    },
+    {
+      "id": "module:src/scenes/LevelCompleteScene.js",
+      "type": "module",
+      "name": "LevelCompleteScene.js",
+      "file": "src/scenes/LevelCompleteScene.js",
+      "properties": {
+        "description": "End-of-level results overlay. Won state: animated star ratings one-by-one (400ms interval), 'Next Level' button (or 'You Win!' on final level). Lost state: 'Out of Moves', 'Retry' and 'Menu' buttons. Emits 'start-level' or 'go-to-menu' on EventBus.",
+        "role": "scene"
+      }
+    },
+    {
+      "id": "module:src/puzzle/Tile.js",
+      "type": "module",
+      "name": "Tile.js",
+      "file": "src/puzzle/Tile.js",
+      "properties": {
+        "description": "Tile factory and type constants. Defines 6 flower types (rose, lily, daisy, tulip, orchid, violet), visual color map, state enum (IDLE/SELECTED/MATCHED/FALLING/FROZEN/CHARGED), and special tile types (SEED/RAINBOW/FROZEN/CHARGED). createTile() produces plain tile objects.",
+        "role": "data-model"
+      }
+    },
+    {
+      "id": "module:src/puzzle/Board.js",
+      "type": "module",
+      "name": "Board.js",
+      "file": "src/puzzle/Board.js",
+      "properties": {
+        "description": "The 7x9 match grid. Manages 2D tile array, safe accessors (getTile, setTile, removeTile), gravity/compaction (fillGaps), orthogonal neighbourhood (getNeighbors, isAdjacent), and iteration (forEachTile, getAllTiles). New tiles spawned above visible area for fall animation.",
+        "role": "data-model"
+      }
+    },
+    {
+      "id": "module:src/puzzle/MatchDetector.js",
+      "type": "module",
+      "name": "MatchDetector.js",
+      "file": "src/puzzle/MatchDetector.js",
+      "properties": {
+        "description": "BFS flood-fill match finder. Scans all tiles, finds connected same-type groups >= 3. Handles special tiles: rainbow matches any color, frozen (hp>1) blocks matching. Exports findMatches(), getLongestChain(), hasValidMove() (swap-based stalemate check), hasValidConnectPath() (connect-path stalemate check).",
+        "role": "logic"
+      }
+    },
+    {
+      "id": "module:src/puzzle/BloomMeter.js",
+      "type": "module",
+      "name": "BloomMeter.js",
+      "file": "src/puzzle/BloomMeter.js",
+      "properties": {
+        "description": "Flower-power fill gauge. Matches add fill proportional to chain length; when full, resets and returns 'bloom' event. Exposes addFill(), reset(), getFill(), getProgress(). Default capacity 20.",
+        "role": "logic"
+      }
+    },
+    {
+      "id": "module:src/puzzle/ChainBonus.js",
+      "type": "module",
+      "name": "ChainBonus.js",
+      "file": "src/puzzle/ChainBonus.js",
+      "properties": {
+        "description": "Long-match reward evaluator. Evaluate chain length: 6+ spawns a Seed tile (preferring centre cells), 8+ grants Rainbow Potion. Seed tile when matched releases 3 random flowers onto adjacent empty cells via burstSeed(). activateSeedTile() places the seed on the board.",
+        "role": "logic"
+      }
+    },
+    {
+      "id": "module:src/puzzle/PowerUp.js",
+      "type": "module",
+      "name": "PowerUp.js",
+      "file": "src/puzzle/PowerUp.js",
+      "properties": {
+        "description": "Power-up system. Defines POWER_UPS catalogue (currently only Watering Can: regenerates a 3x3 area). activatePowerUp() dispatches by type; isValidTarget() validates position. MVP includes 1 power-up, extensible for post-MVP additions.",
+        "role": "logic"
+      }
+    },
+    {
+      "id": "module:src/input/InputManager.js",
+      "type": "module",
+      "name": "InputManager.js",
+      "file": "src/input/InputManager.js",
+      "properties": {
+        "description": "Pointer drag handler for the board. Captures pointerdown/move/up events, converts canvas coords to grid coords, builds a path of same-type adjacent tiles (or rainbow-compatible), emits 'drag-end' with the path on EventBus. Uses unified Pointer Events for both mouse and touch.",
+        "role": "input"
+      }
+    },
+    {
+      "id": "module:src/seasons/SeasonManager.js",
+      "type": "module",
+      "name": "SeasonManager.js",
+      "file": "src/seasons/SeasonManager.js",
+      "properties": {
+        "description": "Seasonal rule dispatcher. Routes applyMove(), onBloom(), getModifiers() to the current season's rule set. Spring is active; summer, autumn, winter are placeholders for post-MVP.",
+        "role": "logic"
+      }
+    },
+    {
+      "id": "module:src/seasons/SpringRules.js",
+      "type": "module",
+      "name": "SpringRules.js",
+      "file": "src/seasons/SpringRules.js",
+      "properties": {
+        "description": "Spring season rules. applyMove: 30% chance per matched tile to spawn a bonus vine tile on adjacent empty cell. onBloom: all seed tiles on board activate immediately, releasing 3 flowers each. getModifiers: returns vineGrowth flag.",
+        "role": "logic"
+      }
+    },
+    {
+      "id": "module:src/render/Tween.js",
+      "type": "module",
+      "name": "Tween.js",
+      "file": "src/render/Tween.js",
+      "properties": {
+        "description": "Numeric property tween engine. Supports multiple easing functions (linear, cubic in/out, bounce, elastic, back, sine, quadratic). Singleton instance tween animates tile scale/alpha during matching and y-position during falling. Tween class also exported as default.",
+        "role": "animation"
+      }
+    },
+    {
+      "id": "module:src/render/ParticleSystem.js",
+      "type": "module",
+      "name": "ParticleSystem.js",
+      "file": "src/render/ParticleSystem.js",
+      "properties": {
+        "description": "Visual effects particle system. Supports emit() (burst), emitLine() (along line), emitRing() (circular burst). Particle shapes: circle, star, petal. Features gravity, hue shifting, rotation, glow. Singleton instance particles shared across scenes.",
+        "role": "rendering"
+      }
+    },
+    {
+      "id": "module:src/render/UIRenderer.js",
+      "type": "module",
+      "name": "UIRenderer.js",
+      "file": "src/render/UIRenderer.js",
+      "properties": {
+        "description": "UI overlay renderer: score display (top centre), bloom meter (bar, top right), move counter (top left), star ratings, rounded buttons, level intro overlay with animation, level complete/fail overlays. Includes roundRect polyfill.",
+        "role": "rendering"
+      }
+    },
+    {
+      "id": "module:src/render/BoardRenderer.js",
+      "type": "module",
+      "name": "BoardRenderer.js",
+      "file": "src/render/BoardRenderer.js",
+      "properties": {
+        "description": "Board and tile renderer (745 lines). Draws grid background with alternating cell shading, renders each tile using SVG images (fallback to procedural flower drawing with rose, tulip, daisy, lily, orchid, violet, lotus), selection glow, matched pulse effect, drag preview path with dots, seed indicator, frozen border, and bloom overlay flash.",
+        "role": "rendering"
+      }
+    },
+    {
+      "id": "module:src/render/Renderer.js",
+      "type": "module",
+      "name": "Renderer.js",
+      "file": "src/render/Renderer.js",
+      "properties": {
+        "description": "Master renderer coordinating sub-renderers per frame. Draws seasonal sky gradient background (spring/summer/autumn/winter with decorative elements), delegates to BoardRenderer, UIRenderer, ParticleSystem based on current scene (menu/gameplay/levelComplete/levelFail).",
+        "role": "rendering"
+      }
+    },
+    {
+      "id": "module:src/audio/AudioManager.js",
+      "type": "module",
+      "name": "AudioManager.js",
+      "file": "src/audio/AudioManager.js",
+      "properties": {
+        "description": "High-level sound controller wrapping Synth. Provides named sound triggers: match, chain, bloom, complete, fail, click. Supports mute/unmute and per-type volume control. Singleton instance audio with deferred init on user interaction.",
+        "role": "audio"
+      }
+    },
+    {
+      "id": "module:src/audio/Synth.js",
+      "type": "module",
+      "name": "Synth.js",
+      "file": "src/audio/Synth.js",
+      "properties": {
+        "description": "Procedural Web Audio API sound engine. No external audio files. Generates tones via oscillators (sine/square/sawtooth/triangle) with AD envelopes, noise bursts, and frequency sweeps. SFX: match chime, chain arpeggio, bloom swell, victory fanfare, fail descent, UI click. Lazy AudioContext initialization via init().",
+        "role": "audio"
+      }
+    },
+    {
+      "id": "class:EventBus",
+      "type": "class",
+      "name": "EventBus",
+      "file": "src/core/EventBus.js",
+      "properties": {
+        "description": "Publish-subscribe event bus with on/off/emit/clear methods. Singleton instance exported as bus.",
+        "exportedAs": "bus (singleton instance)"
+      }
+    },
+    {
+      "id": "class:GameLoop",
+      "type": "class",
+      "name": "GameLoop",
+      "file": "src/core/GameLoop.js",
+      "properties": {
+        "description": "requestAnimationFrame game loop with configurable update/render hooks and delta-time clamping. Exposes start(), stop(), destroy().",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "class:SceneManager",
+      "type": "class",
+      "name": "SceneManager",
+      "file": "src/core/SceneManager.js",
+      "properties": {
+        "description": "Manages named scenes. add(), switch() with exit on previous scene (no auto-enter), update/render delegation, remove(). Scene contract is duck-typed.",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "class:SaveManager",
+      "type": "class",
+      "name": "SaveManager",
+      "file": "src/core/SaveManager.js",
+      "properties": {
+        "description": "LocalStorage persistence for level progress, coins, settings. Lazy-loads, deep-merges with defaults, auto-saves on mutation. Singleton instance exported as save.",
+        "exportedAs": "save (singleton instance)"
+      }
+    },
+    {
+      "id": "class:MenuScene",
+      "type": "class",
+      "name": "MenuScene",
+      "file": "src/scenes/MenuScene.js",
+      "properties": {
+        "description": "Title screen scene. Renders animated floating petals, Play button, decorative flowers. Emits start-game on canvas-click. Implements scene contract: enter(), update(dt), render(ctx), exit().",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "class:LevelIntroScene",
+      "type": "class",
+      "name": "LevelIntroScene",
+      "file": "src/scenes/LevelIntroScene.js",
+      "properties": {
+        "description": "Level intro overlay scene. Shows Level N + objective with scale-in animation, auto-transitions after 2s by emitting intro-complete.",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "class:GameplayScene",
+      "type": "class",
+      "name": "GameplayScene",
+      "file": "src/scenes/GameplayScene.js",
+      "properties": {
+        "description": "Main game orchestrator. Coordinates Board, BloomMeter, InputManager. State machine phases: idle to matching to bloom/cascade/win/lose. Handles drag input, match animation, scoring, chain bonus, bloom trigger, gravity fill, cascade detection, stalemate rescue, win/loss evaluation.",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "class:LevelCompleteScene",
+      "type": "class",
+      "name": "LevelCompleteScene",
+      "file": "src/scenes/LevelCompleteScene.js",
+      "properties": {
+        "description": "End-of-level results scene. Won state: animated star entrances, Next Level button. Lost state: Retry/Menu buttons. Hit-testing accounts for entrance scale transform.",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "class:Board",
+      "type": "class",
+      "name": "Board",
+      "file": "src/puzzle/Board.js",
+      "properties": {
+        "description": "7x9 tile grid with safe accessors, gravity/compaction, neighbourhood queries. Uses createTile factory. Spawns new tiles above visible area for fall animation.",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "class:BloomMeter",
+      "type": "class",
+      "name": "BloomMeter",
+      "file": "src/puzzle/BloomMeter.js",
+      "properties": {
+        "description": "Fill gauge measuring bloom progress. addFill() returns bloom when capacity reached (auto-resets). Exposes getFill() and getProgress() (0-1 normalized).",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "class:InputManager",
+      "type": "class",
+      "name": "InputManager",
+      "file": "src/input/InputManager.js",
+      "properties": {
+        "description": "Pointer event handler for tile drag selection. Converts canvas coords to grid, builds same-type path, prevents revisiting and non-adjacent moves. Emits drag-end with path on pointer up. Supports rainbow tiles as wildcard.",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "class:SeasonManager",
+      "type": "class",
+      "name": "SeasonManager",
+      "file": "src/seasons/SeasonManager.js",
+      "properties": {
+        "description": "Dispatches seasonal game rules. Routes calls to current season's SpringRules (or future summer/autumn/winter). Exposes setSeason(), applyMove(), onBloom(), getModifiers().",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "class:Renderer",
+      "type": "class",
+      "name": "Renderer",
+      "file": "src/render/Renderer.js",
+      "properties": {
+        "description": "Master renderer coordinating BoardRenderer, UIRenderer, and particles. Draws seasonal backgrounds (spring/summer/autumn/winter) with decorative elements. Delegates to scene-specific render methods.",
+        "exportedAs": "default export"
+      }
+    },
+    {
+      "id": "class:BoardRenderer",
+      "type": "class",
+      "name": "BoardRenderer",
+      "file": "src/render/BoardRenderer.js",
+      "properties": {
+        "description": "Renders the 7x9 grid, tiles (via SVG or procedural fallback flowers: rose, tulip, daisy, lily, orchid, violet, lotus), selection glow, matched pulse, drag preview path, seed indicator, frozen border, and bloom flash overlay.",
+        "exportedAs": "default export"
+      }
+    },
+    {
+      "id": "class:UIRenderer",
+      "type": "class",
+      "name": "UIRenderer",
+      "file": "src/render/UIRenderer.js",
+      "properties": {
+        "description": "Renders HUD elements: score, bloom meter bar, move counter, star ratings, buttons, level intro overlay, level complete/fail overlays. Includes roundRect polyfill and pulse text animation.",
+        "exportedAs": "default export"
+      }
+    },
+    {
+      "id": "class:ParticleSystem",
+      "type": "class",
+      "name": "ParticleSystem",
+      "file": "src/render/ParticleSystem.js",
+      "properties": {
+        "description": "Visual effects particle engine. Emit burst/line/ring of particles with configurable speed, life, size, shape (circle/star/petal), gravity, and hue shifting. Singleton instance particles.",
+        "exportedAs": "particles (singleton), plus default export of class"
+      }
+    },
+    {
+      "id": "class:TweenEngine",
+      "type": "class",
+      "name": "Tween",
+      "file": "src/render/Tween.js",
+      "properties": {
+        "description": "Numeric property animation engine. Supports 9 easing functions. to() creates tween, update() advances all, clear() removes. Singleton instance tween. Also exported as default for class reference.",
+        "exportedAs": "tween (singleton), plus default export of class"
+      }
+    },
+    {
+      "id": "class:AudioManager",
+      "type": "class",
+      "name": "AudioManager",
+      "file": "src/audio/AudioManager.js",
+      "properties": {
+        "description": "Sound controller wrapping Synth. Maps logical names (match/chain/bloom/complete/fail/click) to Synth methods. Handles muted state and deferred init. Singleton instance audio.",
+        "exportedAs": "audio (singleton instance)"
+      }
+    },
+    {
+      "id": "class:Synth",
+      "type": "class",
+      "name": "Synth",
+      "file": "src/audio/Synth.js",
+      "properties": {
+        "description": "Procedural Web Audio sound synthesizer. Lazy AudioContext creation. Generates tones with AD envelopes, noise bursts, frequency sweeps. SFX: playMatch, playChain, playBloom, playComplete, playFail, playClick. Exposes setVolume, mute/unmute, isReady, isSupported static.",
+        "exportedAs": "default export"
+      }
+    },
+    {
+      "id": "fn:createTile",
+      "type": "function",
+      "name": "createTile",
+      "file": "src/puzzle/Tile.js",
+      "properties": {
+        "description": "Factory creating a plain tile object at (row, col) with given type. Sets defaults: state=IDLE, special=null, hp=1, alpha=1, scale=1, y=row*64, fallProgress=0.",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "fn:findMatches",
+      "type": "function",
+      "name": "findMatches",
+      "file": "src/puzzle/MatchDetector.js",
+      "properties": {
+        "description": "Scan entire board via BFS flood-fill and return all orthogonally connected groups of >= 3 same-type tiles. Handles rainbow bridging and frozen blocking.",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "fn:getLongestChain",
+      "type": "function",
+      "name": "getLongestChain",
+      "file": "src/puzzle/MatchDetector.js",
+      "properties": {
+        "description": "Given array of match groups, return the group with the most tiles.",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "fn:hasValidMove",
+      "type": "function",
+      "name": "hasValidMove",
+      "file": "src/puzzle/MatchDetector.js",
+      "properties": {
+        "description": "Stalemate detection (swap-based): brute-force checks all adjacent swaps for any resulting match. First checks if direct matches exist for fast path.",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "fn:hasValidConnectPath",
+      "type": "function",
+      "name": "hasValidConnectPath",
+      "file": "src/puzzle/MatchDetector.js",
+      "properties": {
+        "description": "Stalemate detection (connect-path): checks if any 3+ same-type tiles are orthogonally connected (no swaps needed, this is a connect-path puzzle, not swap-based).",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "fn:evaluateChain",
+      "type": "function",
+      "name": "evaluateChain",
+      "file": "src/puzzle/ChainBonus.js",
+      "properties": {
+        "description": "Evaluate match chain length. Returns {seedTile: position|null, rainbow: boolean}. 6+ chain spawns seed tile proposal, 8+ also grants rainbow bonus.",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "fn:activateSeedTile",
+      "type": "function",
+      "name": "activateSeedTile",
+      "file": "src/puzzle/ChainBonus.js",
+      "properties": {
+        "description": "Place a Seed special tile at the given board position, replacing whatever is there.",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "fn:burstSeed",
+      "type": "function",
+      "name": "burstSeed",
+      "file": "src/puzzle/ChainBonus.js",
+      "properties": {
+        "description": "When a Seed tile is matched, spawn 3 random flower tiles onto adjacent empty cells (shuffled direction order). Tiles animate in from above.",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "fn:activatePowerUp",
+      "type": "function",
+      "name": "activatePowerUp",
+      "file": "src/puzzle/PowerUp.js",
+      "properties": {
+        "description": "Activate a named power-up on the board at the target position. Currently handles watering_can (3x3 regrow). Returns boolean success.",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "fn:isValidTarget",
+      "type": "function",
+      "name": "isValidTarget",
+      "file": "src/puzzle/PowerUp.js",
+      "properties": {
+        "description": "Check if a board position is valid for power-up targeting (non-null tile exists).",
+        "exportedAs": "named export"
+      }
+    },
+    {
+      "id": "const:BOARD_COLS",
+      "type": "variable",
+      "name": "BOARD_COLS",
+      "file": "src/config.js",
+      "properties": {
+        "description": "Number of board columns: 7",
+        "value": 7
+      }
+    },
+    {
+      "id": "const:BOARD_ROWS",
+      "type": "variable",
+      "name": "BOARD_ROWS",
+      "file": "src/config.js",
+      "properties": {
+        "description": "Number of board rows: 9",
+        "value": 9
+      }
+    },
+    {
+      "id": "const:FLOWER_TYPES",
+      "type": "variable",
+      "name": "FLOWER_TYPES",
+      "file": "src/config.js",
+      "properties": {
+        "description": "Available flower types: rose, tulip, daisy, lily, orchid, violet",
+        "value": "[\"rose\", \"tulip\", \"daisy\", \"lily\", \"orchid\", \"violet\"]"
+      }
+    },
+    {
+      "id": "const:FLOWER_COLORS",
+      "type": "variable",
+      "name": "FLOWER_COLORS",
+      "file": "src/config.js",
+      "properties": {
+        "description": "Hex color mapping per flower type (shared across renderers)",
+        "value": "{rose: #FF6B8A, tulip: #FFD93D, daisy: #6BCB77, lily: #4D96FF, orchid: #9B59B6, violet: #72DDF7}"
+      }
+    },
+    {
+      "id": "const:MIN_MATCH",
+      "type": "variable",
+      "name": "MIN_MATCH",
+      "file": "src/config.js",
+      "properties": {
+        "description": "Minimum tiles to form a match: 3",
+        "value": 3
+      }
+    },
+    {
+      "id": "const:BLOOM_CAPACITY",
+      "type": "variable",
+      "name": "BLOOM_CAPACITY",
+      "file": "src/config.js",
+      "properties": {
+        "description": "Fill required for bloom meter overflow: 20",
+        "value": 20
+      }
+    },
+    {
+      "id": "const:CHAIN_FILL",
+      "type": "variable",
+      "name": "CHAIN_FILL",
+      "file": "src/config.js",
+      "properties": {
+        "description": "Bloom fill per chain length at index (chain-2): [0, 1, 3, 5]",
+        "value": "[0, 1, 3, 5]"
+      }
+    },
+    {
+      "id": "const:TILE_SIZE",
+      "type": "variable",
+      "name": "TILE_SIZE",
+      "file": "src/config.js",
+      "properties": {
+        "description": "Tile pixel dimensions: 64x64",
+        "value": 64
+      }
+    },
+    {
+      "id": "const:STAR_THRESHOLDS",
+      "type": "variable",
+      "name": "STAR_THRESHOLDS",
+      "file": "src/config.js",
+      "properties": {
+        "description": "Score ratio thresholds for 1/2/3 stars: [1.0, 1.5, 2.0]",
+        "value": "[1.0, 1.5, 2.0]"
+      }
+    },
+    {
+      "id": "const:TILE_STATE",
+      "type": "variable",
+      "name": "TILE_STATE",
+      "file": "src/puzzle/Tile.js",
+      "properties": {
+        "description": "Tile state enum: IDLE, SELECTED, MATCHED, FALLING, FROZEN, CHARGED",
+        "value": "enum {IDLE, SELECTED, MATCHED, FALLING, FROZEN, CHARGED}"
+      }
+    },
+    {
+      "id": "const:TILE_SPECIAL",
+      "type": "variable",
+      "name": "TILE_SPECIAL",
+      "file": "src/puzzle/Tile.js",
+      "properties": {
+        "description": "Special tile type enum: SEED, RAINBOW, FROZEN, CHARGED",
+        "value": "enum {SEED, RAINBOW, FROZEN, CHARGED}"
+      }
+    },
+    {
+      "id": "const:TILE_COLORS",
+      "type": "variable",
+      "name": "TILE_COLORS",
+      "file": "src/puzzle/Tile.js",
+      "properties": {
+        "description": "Tile color hex values (separate from config FLOWER_COLORS, same intent, slight differences)",
+        "value": "{rose: #FF6B8A, lily: #FFD166, daisy: #F0F0F0, tulip: #FF8A5C, orchid: #C77DFF, violet: #72DDF7}"
+      }
+    },
+    {
+      "id": "const:ROWS",
+      "type": "variable",
+      "name": "ROWS",
+      "file": "src/puzzle/Board.js",
+      "properties": {
+        "description": "Re-exported BOARD_ROWS as ROWS for local use in Board, MatchDetector, ChainBonus",
+        "value": 9
+      }
+    },
+    {
+      "id": "const:COLS",
+      "type": "variable",
+      "name": "COLS",
+      "file": "src/puzzle/Board.js",
+      "properties": {
+        "description": "Re-exported BOARD_COLS as COLS for local use in Board, MatchDetector, ChainBonus",
+        "value": 7
+      }
+    },
+    {
+      "id": "const:POWER_UPS",
+      "type": "variable",
+      "name": "POWER_UPS",
+      "file": "src/puzzle/PowerUp.js",
+      "properties": {
+        "description": "Power-up catalogue: currently watering_can with name, icon, description. Extensible for post-MVP additions.",
+        "value": "{watering_can: {name: \"Watering Can\", icon: \"droplet\", description: \"Water a 3x3 area, regrows flowers instantly\"}}"
+      }
+    },
+    {
+      "id": "const:EASING",
+      "type": "variable",
+      "name": "EASING",
+      "file": "src/render/Tween.js",
+      "properties": {
+        "description": "Easing function map: linear, easeOutCubic, easeInCubic, easeInOutQuad, easeOutSine, easeInSine, easeOutBounce, easeOutElastic, easeOutBack, easeInOutCubic",
+        "value": "object with 9 easing functions"
+      }
+    },
+    {
+      "id": "const:SEASON_GRADIENTS",
+      "type": "variable",
+      "name": "SEASON_GRADIENTS",
+      "file": "src/render/Renderer.js",
+      "properties": {
+        "description": "Per-season background color pairs: spring (sky blue / mint), summer (blue / peach), autumn (orange / cream), winter (grey / white)",
+        "value": "object with 4 season color pairs"
+      }
+    },
+    {
+      "id": "singleton:bus",
+      "type": "singleton",
+      "name": "bus (EventBus)",
+      "file": "src/core/EventBus.js",
+      "properties": {
+        "description": "Global EventBus singleton used for all inter-component communication. Primary decoupling mechanism for the application.",
+        "instanceOf": "EventBus"
+      }
+    },
+    {
+      "id": "singleton:save",
+      "type": "singleton",
+      "name": "save (SaveManager)",
+      "file": "src/core/SaveManager.js",
+      "properties": {
+        "description": "Global SaveManager singleton for localStorage persistence.",
+        "instanceOf": "SaveManager"
+      }
+    },
+    {
+      "id": "singleton:audio",
+      "type": "singleton",
+      "name": "audio (AudioManager)",
+      "file": "src/audio/AudioManager.js",
+      "properties": {
+        "description": "Global AudioManager singleton for procedural sound playback.",
+        "instanceOf": "AudioManager"
+      }
+    },
+    {
+      "id": "singleton:particles",
+      "type": "singleton",
+      "name": "particles (ParticleSystem)",
+      "file": "src/render/ParticleSystem.js",
+      "properties": {
+        "description": "Global ParticleSystem singleton for visual effects.",
+        "instanceOf": "ParticleSystem"
+      }
+    },
+    {
+      "id": "singleton:tween",
+      "type": "singleton",
+      "name": "tween (Tween)",
+      "file": "src/render/Tween.js",
+      "properties": {
+        "description": "Global Tween singleton for tile animations.",
+        "instanceOf": "Tween"
+      }
+    },
+    {
+      "id": "event:start-game",
+      "type": "event",
+      "name": "start-game",
+      "properties": {
+        "description": "Emitted by MenuScene when Play button is clicked. Handled by main.js to determine the next unplayed level and emit start-level.",
+        "emitter": "MenuScene._onCanvasClick",
+        "handler": "main.js start-game handler"
+      }
+    },
+    {
+      "id": "event:start-level",
+      "type": "event",
+      "name": "start-level",
+      "properties": {
+        "description": "Emitted with levelData object to begin a level. Sets up game state, switches to LevelIntroScene. Also emitted by LevelCompleteScene for next/retry flow.",
+        "emitter": "main.js (start-game handler) or LevelCompleteScene._handleButton",
+        "handler": "main.js start-level handler"
+      }
+    },
+    {
+      "id": "event:intro-complete",
+      "type": "event",
+      "name": "intro-complete",
+      "properties": {
+        "description": "Emitted by LevelIntroScene.update() after INTRO_DURATION ms (2s). Main.js switches to gameplay scene and calls gameplayScene.enter().",
+        "emitter": "LevelIntroScene.update",
+        "handler": "main.js intro-complete handler"
+      }
+    },
+    {
+      "id": "event:level-complete",
+      "type": "event",
+      "name": "level-complete",
+      "properties": {
+        "description": "Emitted by GameplayScene._win() or _lose() with {level, score, stars, won}. Main.js saves progress, awards coins, switches to LevelCompleteScene.",
+        "emitter": "GameplayScene._win / GameplayScene._lose",
+        "handler": "main.js level-complete handler"
+      }
+    },
+    {
+      "id": "event:go-to-menu",
+      "type": "event",
+      "name": "go-to-menu",
+      "properties": {
+        "description": "Emitted by LevelCompleteScene Menu button. Main.js switches to menu scene and calls menuScene.enter().",
+        "emitter": "LevelCompleteScene._handleButton",
+        "handler": "main.js go-to-menu handler"
+      }
+    },
+    {
+      "id": "event:play-sound",
+      "type": "event",
+      "name": "play-sound",
+      "properties": {
+        "description": "Emitted by GameplayScene for various sound effects (match, chain, complete, fail). Main.js relays to audio.play().",
+        "emitter": "GameplayScene",
+        "handler": "main.js play-sound handler"
+      }
+    },
+    {
+      "id": "event:board-bloom",
+      "type": "event",
+      "name": "board-bloom",
+      "properties": {
+        "description": "Emitted by GameplayScene._triggerBloomSequence(). Main.js calls renderer.board.triggerBloomEffect() for visual flash.",
+        "emitter": "GameplayScene._triggerBloomSequence",
+        "handler": "main.js board-bloom handler"
+      }
+    },
+    {
+      "id": "event:canvas-click",
+      "type": "event",
+      "name": "canvas-click",
+      "properties": {
+        "description": "Emitted by main.js canvas click listener with canvas-space coordinates. Consumed by MenuScene, LevelCompleteScene, and GameplayScene (stalemate buttons) for hit testing.",
+        "emitter": "main.js canvas click listener",
+        "handler": "MenuScene, LevelCompleteScene, GameplayScene click handlers"
+      }
+    },
+    {
+      "id": "event:drag-end",
+      "type": "event",
+      "name": "drag-end",
+      "properties": {
+        "description": "Emitted by InputManager._onPointerUp with the array of tile positions in the drag path. Consumed by GameplayScene._onDragEnd to trigger match processing.",
+        "emitter": "InputManager._onPointerUp",
+        "handler": "GameplayScene._onDragEnd"
+      }
+    },
+    {
+      "id": "concept:game-loop",
+      "type": "concept",
+      "name": "Game Loop Architecture",
+      "properties": {
+        "description": "Fixed-timestep-cap loop (100ms max dt) using requestAnimationFrame. Each frame: update (scene state machine plus tween plus particles) to render (Renderer clears canvas, draws background, delegates to BoardRenderer, UIRenderer, particles). Scene overlays drawn on top by active scene.",
+        "pattern": "Game Loop"
+      }
+    },
+    {
+      "id": "concept:scene-lifecycle",
+      "type": "concept",
+      "name": "Scene Lifecycle",
+      "properties": {
+        "description": "Each scene implements {enter(data), update(dt), render(ctx), exit()}. SceneManager calls exit on old scene before switching. Enter is manually called after switch() returns to allow data passing. State is published to shared gameState object each frame.",
+        "pattern": "State-based Scene Management"
+      }
+    },
+    {
+      "id": "concept:event-bus-architecture",
+      "type": "concept",
+      "name": "Event Bus Architecture",
+      "properties": {
+        "description": "Global EventBus singleton decouples all game systems. Main.js sets up the wiring layer: scenes emit events (start-game, intro-complete, level-complete, play-sound, board-bloom), main.js subscribes to orchestrate transitions. Also used for input (drag-end, canvas-click).",
+        "pattern": "Event-Driven Architecture"
+      }
+    },
+    {
+      "id": "concept:puzzle-mechanics",
+      "type": "concept",
+      "name": "Connect-Flower Puzzle Mechanics",
+      "properties": {
+        "description": "Connect-path variant of match-3 (not swap-based). Player drags a path through orthogonally adjacent same-type tiles. When released, matched tiles animate out (scale/alpha tween), chain bonus evaluated, bloom meter incremented, gravity fills gaps, cascade check, return to idle. Score accumulation: BASE_POINTS_PER_TILE=10 (player drag) or CASCADE_POINTS_PER_TILE=5 (cascades). Star rating = score ratio vs target: ratio >= 1.0/1.5/2.0 for 1/2/3 stars.",
+        "pattern": "Match-3 Connect-Path"
+      }
+    },
+    {
+      "id": "concept:bloom-meter",
+      "type": "concept",
+      "name": "Bloom Meter System",
+      "properties": {
+        "description": "Fill gauge that rewards long chains. Each match contributes CHAIN_FILL[chain-2] points (0/1/3/5 for chain lengths 2/3/4/5+). At capacity (20), resets to 0, triggers bloom: 500 bonus points, converts 3 random tiles to different types, golden flash overlay, particle burst. Bloom also feeds back into cascade/fill cycle.",
+        "pattern": "Meter-based Bonus System"
+      }
+    },
+    {
+      "id": "concept:chain-bonus",
+      "type": "concept",
+      "name": "Chain Bonus Rewards",
+      "properties": {
+        "description": "Long match rewards: 6+ tiles spawns a Seed special tile (prefers centre-empty cells). Seed when later matched releases 3 random flowers on adjacent empty cells. 8+ tiles additionally grants a Rainbow Potion (100 point bonus). Chain bonus score = chainLength * 5.",
+        "pattern": "Combo Reward System"
+      }
+    },
+    {
+      "id": "concept:stalemate-rescue",
+      "type": "concept",
+      "name": "Stalemate Rescue",
+      "properties": {
+        "description": "When no valid connect-path exists after fill, phase becomes stalemate. Shows 'No More Moves!' overlay with two buttons: 'Reshuffle Board' (randomizes all tile types up to 50 attempts until valid move exists) and 'Give Up' (triggers loss). Uses hasValidConnectPath() for detection.",
+        "pattern": "Deadlock Recovery"
+      }
+    },
+    {
+      "id": "concept:win-loss-flow",
+      "type": "concept",
+      "name": "Win / Loss Flow",
+      "properties": {
+        "description": "Win conditions checked after fill/cascade: score >= targetValue (score type) or clearedFlowerCount >= targetValue (clearFlowers type). Loss when movesRemaining <= 0. Both trigger delayed level-complete event (800ms timeout) after particle celebrations. Win saves best stars plus awards coins (stars*5).",
+        "pattern": "Level Completion Flow"
+      }
+    },
+    {
+      "id": "concept:seasonal-themes",
+      "type": "concept",
+      "name": "Seasonal Theme System",
+      "properties": {
+        "description": "Levels have a season property (spring/summer/autumn/winter) that changes background gradient and decorative elements (blossoms/sun beams/leaves/snowflakes). SeasonManager dispatches game logic modifiers: SpringRules adds vine growth on matches and seed activation on bloom. Placeholder for future seasonal mechanics.",
+        "pattern": "Theming System"
+      }
+    },
+    {
+      "id": "concept:procedural-audio",
+      "type": "concept",
+      "name": "Procedural Audio",
+      "properties": {
+        "description": "All sounds generated synthetically via Web Audio API oscillators (sine/square/sawtooth/triangle) with AD envelopes. No audio files needed. Match: C5/E5 chime. Chain: ascending semitone arpeggio. Bloom: rising sawtooth sweep plus sine chord. Complete: C-E-G-C ascending arpeggio plus sustained triangle chord. Fail: descending sine 440Hz to 110Hz. Click: short high sine.",
+        "pattern": "Procedural SFX"
+      }
+    },
+    {
+      "id": "concept:rendering-pipeline",
+      "type": "concept",
+      "name": "Rendering Pipeline",
+      "properties": {
+        "description": "Renderer.render() per frame: 1) clearRect, 2) draw seasonal background gradient plus decor, 3) switch by scene: menu draws title+deco+buttons, gameplay draws board+bloom+UI, levelComplete/fail draws gameplay underneath plus overlay, 4) particles.render() on top (except menu).",
+        "pattern": "Multi-Layer Canvas Rendering"
+      }
+    },
+    {
+      "id": "concept:data-persistence",
+      "type": "concept",
+      "name": "Save Data Model",
+      "properties": {
+        "description": "localStorage key bloom_blast_save. Structure: {progress: {levelId: stars}, coins: number, settings: {sfx: 0.0-1.0, music: 0.0-1.0}}. Deep-merged with defaults on load. Auto-saves on star/coin/setting mutation. Stars only update if new value exceeds current.",
+        "pattern": "LocalStorage Persistence"
+      }
+    },
+    {
+      "id": "phase:idle",
+      "type": "state-machine-state",
+      "name": "Phase: idle",
+      "file": "src/scenes/GameplayScene.js",
+      "properties": {
+        "description": "Waiting for player input. InputManager is enabled. On drag-end, transitions to matching phase.",
+        "nextPhase": "matching"
+      }
+    },
+    {
+      "id": "phase:matching",
+      "type": "state-machine-state",
+      "name": "Phase: matching",
+      "file": "src/scenes/GameplayScene.js",
+      "properties": {
+        "description": "Matched tiles animate out (scale down + fade out via tween). Emits particles at each tile position. After animation, calls _afterMatchAnimation().",
+        "nextPhase": "bloom or filling"
+      }
+    },
+    {
+      "id": "phase:filling",
+      "type": "state-machine-state",
+      "name": "Phase: filling",
+      "file": "src/scenes/GameplayScene.js",
+      "properties": {
+        "description": "Gravity applied to drop tiles (via Board.fillGaps). New tiles animate falling from above (y: -TILE_SIZE to target row) with easeOutBounce easing. After fill, checks win/loss and cascades.",
+        "nextPhase": "idle, cascade, win, or lose"
+      }
+    },
+    {
+      "id": "phase:bloom",
+      "type": "state-machine-state",
+      "name": "Phase: bloom",
+      "file": "src/scenes/GameplayScene.js",
+      "properties": {
+        "description": "Bloom triggered: +500 points, golden radial flash overlay, particle burst, converts 3 random tiles to different types via setTimeout after 800ms. Then calls _startFillPhase().",
+        "nextPhase": "filling"
+      }
+    },
+    {
+      "id": "phase:stalemate",
+      "type": "state-machine-state",
+      "name": "Phase: stalemate",
+      "file": "src/scenes/GameplayScene.js",
+      "properties": {
+        "description": "No valid moves remain. Overlay with Reshuffle Board (randomize tiles) and Give Up buttons.",
+        "nextPhase": "idle or lose"
+      }
+    },
+    {
+      "id": "phase:win",
+      "type": "state-machine-state",
+      "name": "Phase: win",
+      "file": "src/scenes/GameplayScene.js",
+      "properties": {
+        "description": "Level won. Stars calculated, particle celebration, delayed level-complete event. Awards Watering Can power-up.",
+        "nextPhase": "terminal"
+      }
+    },
+    {
+      "id": "phase:lose",
+      "type": "state-machine-state",
+      "name": "Phase: lose",
+      "file": "src/scenes/GameplayScene.js",
+      "properties": {
+        "description": "Level lost (out of moves). Delayed level-complete event with won: false.",
+        "nextPhase": "terminal"
+      }
+    }
+  ],
+  "edges": [
+    {"source": "module:src/main.js", "target": "module:src/core/EventBus.js", "relationship": "imports"},
+    {"source": "module:src/main.js", "target": "module:src/core/GameLoop.js", "relationship": "imports"},
+    {"source": "module:src/main.js", "target": "module:src/core/SceneManager.js", "relationship": "imports"},
+    {"source": "module:src/main.js", "target": "module:src/render/Renderer.js", "relationship": "imports"},
+    {"source": "module:src/main.js", "target": "module:src/audio/AudioManager.js", "relationship": "imports"},
+    {"source": "module:src/main.js", "target": "module:src/scenes/MenuScene.js", "relationship": "imports"},
+    {"source": "module:src/main.js", "target": "module:src/scenes/LevelIntroScene.js", "relationship": "imports"},
+    {"source": "module:src/main.js", "target": "module:src/scenes/GameplayScene.js", "relationship": "imports"},
+    {"source": "module:src/main.js", "target": "module:src/scenes/LevelCompleteScene.js", "relationship": "imports"},
+    {"source": "module:src/main.js", "target": "module:src/data/levels.js", "relationship": "imports"},
+    {"source": "module:src/main.js", "target": "module:src/core/SaveManager.js", "relationship": "imports"},
+    {"source": "module:src/scenes/MenuScene.js", "target": "module:src/core/EventBus.js", "relationship": "imports"},
+    {"source": "module:src/scenes/MenuScene.js", "target": "module:src/config.js", "relationship": "imports"},
+    {"source": "module:src/scenes/LevelIntroScene.js", "target": "module:src/core/EventBus.js", "relationship": "imports"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "module:src/core/EventBus.js", "relationship": "imports"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "module:src/puzzle/Board.js", "relationship": "imports"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "module:src/puzzle/Tile.js", "relationship": "imports"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "module:src/puzzle/MatchDetector.js", "relationship": "imports"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "module:src/puzzle/BloomMeter.js", "relationship": "imports"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "module:src/puzzle/ChainBonus.js", "relationship": "imports"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "module:src/puzzle/PowerUp.js", "relationship": "imports"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "module:src/input/InputManager.js", "relationship": "imports"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "module:src/data/levels.js", "relationship": "imports"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "module:src/render/Tween.js", "relationship": "imports"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "module:src/render/ParticleSystem.js", "relationship": "imports"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "module:src/config.js", "relationship": "imports"},
+    {"source": "module:src/scenes/LevelCompleteScene.js", "target": "module:src/core/EventBus.js", "relationship": "imports"},
+    {"source": "module:src/scenes/LevelCompleteScene.js", "target": "module:src/data/levels.js", "relationship": "imports"},
+    {"source": "module:src/puzzle/Board.js", "target": "module:src/puzzle/Tile.js", "relationship": "imports"},
+    {"source": "module:src/puzzle/Board.js", "target": "module:src/config.js", "relationship": "imports"},
+    {"source": "module:src/puzzle/MatchDetector.js", "target": "module:src/puzzle/Tile.js", "relationship": "imports"},
+    {"source": "module:src/puzzle/MatchDetector.js", "target": "module:src/puzzle/Board.js", "relationship": "imports"},
+    {"source": "module:src/puzzle/ChainBonus.js", "target": "module:src/puzzle/Tile.js", "relationship": "imports"},
+    {"source": "module:src/puzzle/ChainBonus.js", "target": "module:src/puzzle/Board.js", "relationship": "imports"},
+    {"source": "module:src/puzzle/PowerUp.js", "target": "module:src/puzzle/Board.js", "relationship": "imports"},
+    {"source": "module:src/puzzle/PowerUp.js", "target": "module:src/puzzle/Tile.js", "relationship": "imports"},
+    {"source": "module:src/input/InputManager.js", "target": "module:src/core/EventBus.js", "relationship": "imports"},
+    {"source": "module:src/input/InputManager.js", "target": "module:src/config.js", "relationship": "imports"},
+    {"source": "module:src/input/InputManager.js", "target": "module:src/puzzle/Tile.js", "relationship": "imports"},
+    {"source": "module:src/seasons/SeasonManager.js", "target": "module:src/seasons/SpringRules.js", "relationship": "imports"},
+    {"source": "module:src/render/Renderer.js", "target": "module:src/render/BoardRenderer.js", "relationship": "imports"},
+    {"source": "module:src/render/Renderer.js", "target": "module:src/render/UIRenderer.js", "relationship": "imports"},
+    {"source": "module:src/render/Renderer.js", "target": "module:src/render/ParticleSystem.js", "relationship": "imports"},
+    {"source": "module:src/render/Renderer.js", "target": "module:src/config.js", "relationship": "imports"},
+    {"source": "module:src/render/UIRenderer.js", "target": "module:src/config.js", "relationship": "imports"},
+    {"source": "module:src/render/BoardRenderer.js", "target": "module:src/config.js", "relationship": "imports"},
+    {"source": "module:src/audio/AudioManager.js", "target": "module:src/audio/Synth.js", "relationship": "imports"},
+    {"source": "module:src/main.js", "target": "class:GameLoop", "relationship": "instantiates"},
+    {"source": "module:src/main.js", "target": "class:SceneManager", "relationship": "instantiates"},
+    {"source": "module:src/main.js", "target": "class:Renderer", "relationship": "instantiates"},
+    {"source": "module:src/main.js", "target": "class:MenuScene", "relationship": "instantiates"},
+    {"source": "module:src/main.js", "target": "class:LevelIntroScene", "relationship": "instantiates"},
+    {"source": "module:src/main.js", "target": "class:GameplayScene", "relationship": "instantiates"},
+    {"source": "module:src/main.js", "target": "class:LevelCompleteScene", "relationship": "instantiates"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "class:Board", "relationship": "instantiates"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "class:BloomMeter", "relationship": "instantiates"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "class:InputManager", "relationship": "instantiates"},
+    {"source": "module:src/render/Renderer.js", "target": "class:BoardRenderer", "relationship": "instantiates"},
+    {"source": "module:src/render/Renderer.js", "target": "class:UIRenderer", "relationship": "instantiates"},
+    {"source": "module:src/main.js", "target": "singleton:bus", "relationship": "uses"},
+    {"source": "module:src/main.js", "target": "singleton:audio", "relationship": "uses"},
+    {"source": "module:src/main.js", "target": "singleton:save", "relationship": "uses"},
+    {"source": "module:src/scenes/MenuScene.js", "target": "singleton:bus", "relationship": "uses"},
+    {"source": "module:src/scenes/LevelIntroScene.js", "target": "singleton:bus", "relationship": "uses"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "singleton:bus", "relationship": "uses"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "singleton:particles", "relationship": "uses"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "singleton:tween", "relationship": "uses"},
+    {"source": "module:src/scenes/LevelCompleteScene.js", "target": "singleton:bus", "relationship": "uses"},
+    {"source": "module:src/input/InputManager.js", "target": "singleton:bus", "relationship": "uses"},
+    {"source": "module:src/main.js", "target": "class:MenuScene", "relationship": "registers-as-scene", "properties": {"sceneName": "menu"}},
+    {"source": "module:src/main.js", "target": "class:LevelIntroScene", "relationship": "registers-as-scene", "properties": {"sceneName": "levelIntro"}},
+    {"source": "module:src/main.js", "target": "class:GameplayScene", "relationship": "registers-as-scene", "properties": {"sceneName": "gameplay"}},
+    {"source": "module:src/main.js", "target": "class:LevelCompleteScene", "relationship": "registers-as-scene", "properties": {"sceneName": "levelComplete"}},
+    {"source": "class:MenuScene", "target": "class:LevelIntroScene", "relationship": "transitions-to", "properties": {"trigger": "Play button to start-game to start-level to sceneManager.switch(levelIntro)"}},
+    {"source": "class:LevelIntroScene", "target": "class:GameplayScene", "relationship": "transitions-to", "properties": {"trigger": "intro-complete event to sceneManager.switch(gameplay) and gameplayScene.enter()"}},
+    {"source": "class:GameplayScene", "target": "class:LevelCompleteScene", "relationship": "transitions-to", "properties": {"trigger": "level-complete event (win or lose) to sceneManager.switch(levelComplete)"}},
+    {"source": "class:LevelCompleteScene", "target": "class:LevelIntroScene", "relationship": "transitions-to", "properties": {"trigger": "Next Level/Retry button to start-level event"}},
+    {"source": "class:LevelCompleteScene", "target": "class:MenuScene", "relationship": "transitions-to", "properties": {"trigger": "Menu button to go-to-menu event"}},
+    {"source": "class:MenuScene", "target": "event:start-game", "relationship": "emits"},
+    {"source": "event:start-game", "target": "module:src/main.js", "relationship": "handled-by"},
+    {"source": "module:src/main.js", "target": "event:start-level", "relationship": "emits"},
+    {"source": "class:LevelCompleteScene", "target": "event:start-level", "relationship": "emits"},
+    {"source": "event:start-level", "target": "module:src/main.js", "relationship": "handled-by"},
+    {"source": "class:LevelIntroScene", "target": "event:intro-complete", "relationship": "emits"},
+    {"source": "event:intro-complete", "target": "module:src/main.js", "relationship": "handled-by"},
+    {"source": "class:GameplayScene", "target": "event:level-complete", "relationship": "emits"},
+    {"source": "event:level-complete", "target": "module:src/main.js", "relationship": "handled-by"},
+    {"source": "class:LevelCompleteScene", "target": "event:go-to-menu", "relationship": "emits"},
+    {"source": "event:go-to-menu", "target": "module:src/main.js", "relationship": "handled-by"},
+    {"source": "class:GameplayScene", "target": "event:play-sound", "relationship": "emits"},
+    {"source": "event:play-sound", "target": "module:src/main.js", "relationship": "handled-by"},
+    {"source": "class:GameplayScene", "target": "event:board-bloom", "relationship": "emits"},
+    {"source": "event:board-bloom", "target": "module:src/main.js", "relationship": "handled-by"},
+    {"source": "module:src/main.js", "target": "event:canvas-click", "relationship": "emits"},
+    {"source": "event:canvas-click", "target": "class:MenuScene", "relationship": "handled-by"},
+    {"source": "event:canvas-click", "target": "class:LevelCompleteScene", "relationship": "handled-by"},
+    {"source": "event:canvas-click", "target": "class:GameplayScene", "relationship": "handled-by"},
+    {"source": "class:InputManager", "target": "event:drag-end", "relationship": "emits"},
+    {"source": "event:drag-end", "target": "class:GameplayScene", "relationship": "handled-by"},
+    {"source": "phase:idle", "target": "phase:matching", "relationship": "transitions-to", "properties": {"trigger": "drag-end event with valid path"}},
+    {"source": "phase:matching", "target": "phase:bloom", "relationship": "transitions-to", "properties": {"trigger": "bloom meter filled during _afterMatchAnimation"}},
+    {"source": "phase:matching", "target": "phase:filling", "relationship": "transitions-to", "properties": {"trigger": "no bloom triggered, _startFillPhase called"}},
+    {"source": "phase:bloom", "target": "phase:filling", "relationship": "transitions-to", "properties": {"trigger": "bloom timeout expires (800ms), _startFillPhase called"}},
+    {"source": "phase:filling", "target": "phase:idle", "relationship": "transitions-to", "properties": {"trigger": "no cascades, no win/loss, hasValidConnectPath passes"}},
+    {"source": "phase:filling", "target": "phase:stalemate", "relationship": "transitions-to", "properties": {"trigger": "no cascades AND hasValidConnectPath returns false"}},
+    {"source": "phase:filling", "target": "phase:win", "relationship": "transitions-to", "properties": {"trigger": "target condition met (score or clearFlowers)"}},
+    {"source": "phase:filling", "target": "phase:lose", "relationship": "transitions-to", "properties": {"trigger": "movesRemaining <= 0"}},
+    {"source": "phase:stalemate", "target": "phase:idle", "relationship": "transitions-to", "properties": {"trigger": "Reshuffle button clicked"}},
+    {"source": "phase:stalemate", "target": "phase:lose", "relationship": "transitions-to", "properties": {"trigger": "Give Up button clicked"}},
+    {"source": "class:GameplayScene", "target": "fn:findMatches", "relationship": "calls"},
+    {"source": "class:GameplayScene", "target": "fn:hasValidConnectPath", "relationship": "calls"},
+    {"source": "class:GameplayScene", "target": "fn:evaluateChain", "relationship": "calls"},
+    {"source": "class:GameplayScene", "target": "fn:activateSeedTile", "relationship": "calls"},
+    {"source": "class:GameplayScene", "target": "fn:burstSeed", "relationship": "calls"},
+    {"source": "class:GameplayScene", "target": "fn:activatePowerUp", "relationship": "calls"},
+    {"source": "class:Board", "target": "fn:createTile", "relationship": "calls"},
+    {"source": "class:Board", "target": "const:TILE_STATE", "relationship": "uses"},
+    {"source": "fn:findMatches", "target": "const:TILE_SPECIAL", "relationship": "uses"},
+    {"source": "fn:evaluateChain", "target": "fn:createTile", "relationship": "calls"},
+    {"source": "fn:evaluateChain", "target": "const:TILE_SPECIAL", "relationship": "uses"},
+    {"source": "fn:activateSeedTile", "target": "fn:createTile", "relationship": "calls"},
+    {"source": "fn:activateSeedTile", "target": "const:TILE_SPECIAL", "relationship": "uses"},
+    {"source": "fn:burstSeed", "target": "fn:createTile", "relationship": "calls"},
+    {"source": "class:InputManager", "target": "const:TILE_SPECIAL", "relationship": "uses"},
+    {"source": "class:InputManager", "target": "singleton:bus", "relationship": "emits-to"},
+    {"source": "class:Renderer", "target": "class:BoardRenderer", "relationship": "delegates-to"},
+    {"source": "class:Renderer", "target": "class:UIRenderer", "relationship": "delegates-to"},
+    {"source": "class:Renderer", "target": "singleton:particles", "relationship": "delegates-to"},
+    {"source": "event:start-game", "target": "entity:main.js-start-game-handler", "relationship": "triggers"},
+    {"source": "event:start-level", "target": "entity:main.js-start-level-handler", "relationship": "triggers"},
+    {"source": "event:intro-complete", "target": "entity:main.js-intro-complete-handler", "relationship": "triggers"},
+    {"source": "event:level-complete", "target": "entity:main.js-level-complete-handler", "relationship": "triggers"},
+    {"source": "module:src/main.js", "target": "concept:game-loop", "relationship": "implements"},
+    {"source": "module:src/main.js", "target": "concept:event-bus-architecture", "relationship": "implements"},
+    {"source": "module:src/core/EventBus.js", "target": "concept:event-bus-architecture", "relationship": "implements"},
+    {"source": "module:src/core/GameLoop.js", "target": "concept:game-loop", "relationship": "implements"},
+    {"source": "module:src/core/SceneManager.js", "target": "concept:scene-lifecycle", "relationship": "implements"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "concept:puzzle-mechanics", "relationship": "implements"},
+    {"source": "module:src/puzzle/BloomMeter.js", "target": "concept:bloom-meter", "relationship": "implements"},
+    {"source": "module:src/puzzle/ChainBonus.js", "target": "concept:chain-bonus", "relationship": "implements"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "concept:stalemate-rescue", "relationship": "implements"},
+    {"source": "module:src/scenes/GameplayScene.js", "target": "concept:win-loss-flow", "relationship": "implements"},
+    {"source": "module:src/seasons/SeasonManager.js", "target": "concept:seasonal-themes", "relationship": "implements"},
+    {"source": "module:src/audio/Synth.js", "target": "concept:procedural-audio", "relationship": "implements"},
+    {"source": "module:src/render/Renderer.js", "target": "concept:rendering-pipeline", "relationship": "implements"},
+    {"source": "module:src/core/SaveManager.js", "target": "concept:data-persistence", "relationship": "implements"},
+    {"source": "class:AudioManager", "target": "class:Synth", "relationship": "delegates-to"},
+    {"source": "module:src/main.js", "target": "class:AudioManager", "relationship": "uses"},
+    {"source": "class:InputManager", "target": "class:GameplayScene", "relationship": "feeds-into", "properties": {"channel": "EventBus drag-end event"}},
+    {"source": "module:src/puzzle/Board.js", "target": "module:src/config.js", "relationship": "depends-on"},
+    {"source": "module:src/puzzle/MatchDetector.js", "target": "module:src/config.js", "relationship": "depends-on", "properties": {"via": "imports ROWS/COLS from Board"}},
+    {"source": "module:src/puzzle/ChainBonus.js", "target": "module:src/config.js", "relationship": "depends-on", "properties": {"via": "imports ROWS/COLS from Board"}},
+    {"source": "class:MenuScene", "target": "concept:scene-lifecycle", "relationship": "implements-contract"},
+    {"source": "class:LevelIntroScene", "target": "concept:scene-lifecycle", "relationship": "implements-contract"},
+    {"source": "class:GameplayScene", "target": "concept:scene-lifecycle", "relationship": "implements-contract"},
+    {"source": "class:LevelCompleteScene", "target": "concept:scene-lifecycle", "relationship": "implements-contract"},
+    {"source": "class:SeasonManager", "target": "module:src/seasons/SpringRules.js", "relationship": "uses-rule-set"}
+  ],
+  "metadata": {
+    "generatedAt": "2026-06-16T09:17:00Z",
+    "batchFileCount": 25,
+    "totalNodes": 79,
+    "totalEdges": 114,
+    "analysisScope": "All core modules, scenes, puzzle logic, input, rendering, audio, season management, configuration, and event bus. Imports were pre-resolved via batch metadata."
+  }
+}

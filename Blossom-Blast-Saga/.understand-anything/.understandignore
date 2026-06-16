@@ -1,0 +1,11 @@
+# .understandignore — patterns for files/dirs to exclude from analysis
+# Syntax: same as .gitignore
+# Exclude design/docs artifacts and binary assets
+_bmad/
+_bmad-output/
+assets/images/*.svg
+.codegraph/
+.claude/
+*.svg
+*.png
+*.jpg

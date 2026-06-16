@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "louvain",
+  "totalFiles": 32,
+  "totalBatches": 2,
+  "exportsByPath": {
+    ".understand-anything/.understandignore": [],
+    "src/audio/AudioManager.js": [
+      "audio"
+    ],
+    "src/audio/Synth.js": [],
+    "src/config.js": [
+      "BOARD_COLS",
+      "BOARD_ROWS",
+      "FLOWER_TYPES",
+      "FLOWER_COLORS",
+      "MIN_MATCH",
+      "CHAIN_BONUS_THRESHOLD",
+      "RARE_BONUS_THRESHOLD",
+      "BLOOM_CAPACITY",
+      "BLOOM_POINTS_MULTIPLIER",
+      "CHAIN_FILL",
+      "TILE_SIZE",
+      "GRID_OFFSET_X",
+      "GRID_OFFSET_Y",
+      "MOVE_LIMIT_DEFAULT",
+      "STAR_THRESHOLDS",
+      "BG_COLOR",
+      "ANIM_DURATION",
+      "FALL_SPEED"
+    ],
+    "src/core/EventBus.js": [
+      "bus"
+    ],
+    "src/core/GameLoop.js": [
+      "GameLoop"
+    ],
+    "src/core/SaveManager.js": [
+      "save"
+    ],
+    "src/core/SceneManager.js": [
+      "SceneManager"
+    ],
+    "src/data/levels.js": [
+      "levels",
+      "getLevelById",
+      "getLevelCount",
+      "getNextUnplayedLevel",
+      "springLevels",
+      "getLevel"
+    ],
+    "src/input/InputManager.js": [
+      "InputManager"
+    ],
+    "src/main.js": [],
+    "src/puzzle/BloomMeter.js": [
+      "BloomMeter"
+    ],
+    "src/puzzle/Board.js": [
+      "ROWS",
+      "COLS",
+      "TILE_SIZE",
+      "Board"
+    ],
+    "src/puzzle/ChainBonus.js": [
+      "evaluateChain",
+      "activateSeedTile",
+      "burstSeed"
+    ],
+    "src/puzzle/MatchDetector.js": [
+      "MATCH_THRESHOLD",
+      "isAdjacent",
+      "findMatches",
+      "getLongestChain",
+      "hasValidMove",
+      "hasValidConnectPath"
+    ],
+    "src/puzzle/PowerUp.js": [
+      "POWER_UPS",
+      "activatePowerUp",
+      "isValidTarget"
+    ],
+    "src/puzzle/Tile.js": [
+      "TILE_TYPES",
+      "NUM_TILE_TYPES",
+      "TILE_COLORS",
+      "TILE_STATE",
+      "TILE_SPECIAL",
+      "createTile"
+    ],
+    "src/render/BoardRenderer.js": [],
+    "src/render/ParticleSystem.js": [
+      "particles"
+    ],
+    "src/render/Renderer.js": [],
+    "src/render/Tween.js": [
+      "EASING",
+      "tween"
+    ],
+    "src/render/UIRenderer.js": [],
+    "src/scenes/GameplayScene.js": [
+      "GameplayScene"
+    ],
+    "src/scenes/LevelCompleteScene.js": [
+      "LevelCompleteScene"
+    ],
+    "src/scenes/LevelIntroScene.js": [
+      "LevelIntroScene"
+    ],
+    "src/scenes/MenuScene.js": [
+      "MenuScene"
+    ],
+    "src/seasons/SeasonManager.js": [
+      "SeasonManager"
+    ],
+    "src/seasons/SpringRules.js": [
+      "SpringRules"
+    ],
+    "sw.js": []
+  },
+  "batches": [
+    {
+      "batchIndex": 1,
+      "files": [
+        {
+          "path": ".understand-anything/.understandignore",
+          "language": "unknown",
+          "sizeLines": 11,
+          "fileCategory": "code"
+        },
+        {
+          "path": "docs/game-logic.md",
+          "language": "markdown",
+          "sizeLines": 461,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "index.html",
+          "language": "html",
+          "sizeLines": 26,
+          "fileCategory": "markup"
+        },
+        {
+          "path": "manifest.json",
+          "language": "json",
+          "sizeLines": 17,
+          "fileCategory": "config"
+        },
+        {
+          "path": "src/audio/AudioManager.js",
+          "language": "javascript",
+          "sizeLines": 76,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/audio/Synth.js",
+          "language": "javascript",
+          "sizeLines": 304,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/config.js",
+          "language": "javascript",
+          "sizeLines": 25,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/core/EventBus.js",
+          "language": "javascript",
+          "sizeLines": 61,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/core/GameLoop.js",
+          "language": "javascript",
+          "sizeLines": 68,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/core/SaveManager.js",
+          "language": "javascript",
+          "sizeLines": 151,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/core/SceneManager.js",
+          "language": "javascript",
+          "sizeLines": 108,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/data/levels.js",
+          "language": "javascript",
+          "sizeLines": 417,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/input/InputManager.js",
+          "language": "javascript",
+          "sizeLines": 242,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/main.js",
+          "language": "javascript",
+          "sizeLines": 248,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/puzzle/BloomMeter.js",
+          "language": "javascript",
+          "sizeLines": 78,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/puzzle/Board.js",
+          "language": "javascript",
+          "sizeLines": 234,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/puzzle/ChainBonus.js",
+          "language": "javascript",
+          "sizeLines": 179,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/puzzle/MatchDetector.js",
+          "language": "javascript",
+          "sizeLines": 261,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/puzzle/PowerUp.js",
+          "language": "javascript",
+          "sizeLines": 75,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/puzzle/Tile.js",
+          "language": "javascript",
+          "sizeLines": 88,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/render/BoardRenderer.js",
+          "language": "javascript",
+          "sizeLines": 745,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/render/ParticleSystem.js",
+          "language": "javascript",
+          "sizeLines": 242,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/render/Renderer.js",
+          "language": "javascript",
+          "sizeLines": 393,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/render/Tween.js",
+          "language": "javascript",
+          "sizeLines": 150,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/render/UIRenderer.js",
+          "language": "javascript",
+          "sizeLines": 498,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        ".understand-anything/.understandignore": [],
+        "docs/game-logic.md": [],
+        "index.html": [],
+        "manifest.json": [],
+        "src/audio/AudioManager.js": [],
+        "src/audio/Synth.js": [],
+        "src/config.js": [],
+        "src/core/EventBus.js": [],
+        "src/core/GameLoop.js": [],
+        "src/core/SaveManager.js": [],
+        "src/core/SceneManager.js": [],
+        "src/data/levels.js": [],
+        "src/input/InputManager.js": [],
+        "src/main.js": [],
+        "src/puzzle/BloomMeter.js": [],
+        "src/puzzle/Board.js": [],
+        "src/puzzle/ChainBonus.js": [],
+        "src/puzzle/MatchDetector.js": [],
+        "src/puzzle/PowerUp.js": [],
+        "src/puzzle/Tile.js": [],
+        "src/render/BoardRenderer.js": [],
+        "src/render/ParticleSystem.js": [],
+        "src/render/Renderer.js": [],
+        "src/render/Tween.js": [],
+        "src/render/UIRenderer.js": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 2,
+      "files": [
+        {
+          "path": "src/scenes/GameplayScene.js",
+          "language": "javascript",
+          "sizeLines": 1174,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/scenes/LevelCompleteScene.js",
+          "language": "javascript",
+          "sizeLines": 383,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/scenes/LevelIntroScene.js",
+          "language": "javascript",
+          "sizeLines": 118,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/scenes/MenuScene.js",
+          "language": "javascript",
+          "sizeLines": 305,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/seasons/SeasonManager.js",
+          "language": "javascript",
+          "sizeLines": 42,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/seasons/SpringRules.js",
+          "language": "javascript",
+          "sizeLines": 55,
+          "fileCategory": "code"
+        },
+        {
+          "path": "sw.js",
+          "language": "javascript",
+          "sizeLines": 66,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "src/scenes/GameplayScene.js": [],
+        "src/scenes/LevelCompleteScene.js": [],
+        "src/scenes/LevelIntroScene.js": [],
+        "src/scenes/MenuScene.js": [],
+        "src/seasons/SeasonManager.js": [],
+        "src/seasons/SpringRules.js": [],
+        "sw.js": []
+      },
+      "neighborMap": {}
+    }
+  ]
+}

@@ -1,0 +1,1310 @@
+{
+  "schemaVersion": 1,
+  "batchIndex": 1,
+  "totalBatches": 2,
+  "projectName": "Blossom-Blast-Saga",
+  "description": "Batch 1: Core audio, level data, PWA shell, documentation, and service worker",
+  "nodes": [
+    {
+      "id": "file:src/audio/Synth.js",
+      "type": "file",
+      "label": "Synth.js",
+      "properties": {
+        "path": "src/audio/Synth.js",
+        "language": "javascript",
+        "lines": 304,
+        "description": "Web Audio API procedural sound effect generator. Creates sounds synthetically with lazy AudioContext init."
+      }
+    },
+    {
+      "id": "class:Synth",
+      "type": "class",
+      "label": "Synth",
+      "properties": {
+        "description": "Audio synthesis engine using Web Audio API. Generates all game SFX procedurally.",
+        "location": "src/audio/Synth.js:7",
+        "exported": true,
+        "defaultExport": true
+      }
+    },
+    {
+      "id": "method:Synth.init",
+      "type": "method",
+      "label": "Synth.init()",
+      "properties": {
+        "description": "Initialize AudioContext (must be called from user gesture). Creates master gain node.",
+        "location": "src/audio/Synth.js:24",
+        "visibility": "public",
+        "returns": "boolean"
+      }
+    },
+    {
+      "id": "method:Synth.resume",
+      "type": "method",
+      "label": "Synth.resume()",
+      "properties": {
+        "description": "Resume AudioContext if suspended (browser autoplay policy).",
+        "location": "src/audio/Synth.js:43",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "method:Synth._prepare",
+      "type": "method",
+      "label": "Synth._prepare()",
+      "properties": {
+        "description": "Ensure AudioContext is ready and return master gain node.",
+        "location": "src/audio/Synth.js:53",
+        "visibility": "private",
+        "returns": "GainNode|null"
+      }
+    },
+    {
+      "id": "method:Synth._playTone",
+      "type": "method",
+      "label": "Synth._playTone()",
+      "properties": {
+        "description": "Create a simple oscillator with AD envelope (fast attack, sustain, release).",
+        "location": "src/audio/Synth.js:68",
+        "visibility": "private",
+        "parameters": ["frequency", "type", "duration", "gain", "startTime"],
+        "returns": "OscillatorNode|null"
+      }
+    },
+    {
+      "id": "method:Synth._playNoise",
+      "type": "method",
+      "label": "Synth._playNoise()",
+      "properties": {
+        "description": "Create a noise-like burst using a buffer source.",
+        "location": "src/audio/Synth.js:102",
+        "visibility": "private",
+        "parameters": ["duration", "gain", "startTime"]
+      }
+    },
+    {
+      "id": "method:Synth.playMatch",
+      "type": "method",
+      "label": "Synth.playMatch()",
+      "properties": {
+        "description": "Short pleasant chime (C5+E5 sine) for a standard match.",
+        "location": "src/audio/Synth.js:134",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "method:Synth.playChain",
+      "type": "method",
+      "label": "Synth.playChain()",
+      "properties": {
+        "description": "Ascending semitone notes for longer chains (6+ length).",
+        "location": "src/audio/Synth.js:143",
+        "visibility": "public",
+        "parameters": ["chainLength"]
+      }
+    },
+    {
+      "id": "method:Synth.playBloom",
+      "type": "method",
+      "label": "Synth.playBloom()",
+      "properties": {
+        "description": "Celebratory swell: sawtooth sweep + major chord + sparkle noise for bloom activation.",
+        "location": "src/audio/Synth.js:157",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "method:Synth.playComplete",
+      "type": "method",
+      "label": "Synth.playComplete()",
+      "properties": {
+        "description": "Victory fanfare: rising arpeggio (C4-E4-G4-C5) + sustained triangle chord.",
+        "location": "src/audio/Synth.js:194",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "method:Synth.playFail",
+      "type": "method",
+      "label": "Synth.playFail()",
+      "properties": {
+        "description": "Soft descending tone (440->110Hz) for failure.",
+        "location": "src/audio/Synth.js:212",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "method:Synth.playClick",
+      "type": "method",
+      "label": "Synth.playClick()",
+      "properties": {
+        "description": "Double-tap at 800/1200Hz for UI interactions.",
+        "location": "src/audio/Synth.js:242",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "method:Synth.setVolume",
+      "type": "method",
+      "label": "Synth.setVolume()",
+      "properties": {
+        "description": "Set master volume for a category (sfx/music). Clamped 0-1.",
+        "location": "src/audio/Synth.js:252",
+        "visibility": "public",
+        "parameters": ["type", "vol"]
+      }
+    },
+    {
+      "id": "method:Synth.getVolume",
+      "type": "method",
+      "label": "Synth.getVolume()",
+      "properties": {
+        "description": "Get current volume for a category.",
+        "location": "src/audio/Synth.js:264",
+        "visibility": "public",
+        "parameters": ["type"],
+        "returns": "number"
+      }
+    },
+    {
+      "id": "method:Synth.mute",
+      "type": "method",
+      "label": "Synth.mute()",
+      "properties": {
+        "description": "Mute all audio, saving previous volume.",
+        "location": "src/audio/Synth.js:271",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "method:Synth.unmute",
+      "type": "method",
+      "label": "Synth.unmute()",
+      "properties": {
+        "description": "Unmute to previous volume levels.",
+        "location": "src/audio/Synth.js:281",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "property:Synth.isReady",
+      "type": "getter",
+      "label": "Synth.isReady",
+      "properties": {
+        "description": "Whether the synth has been initialized.",
+        "location": "src/audio/Synth.js:291",
+        "returns": "boolean"
+      }
+    },
+    {
+      "id": "property:Synth.isSupported",
+      "type": "static-getter",
+      "label": "Synth.isSupported",
+      "properties": {
+        "description": "Whether Web Audio API is available in this browser.",
+        "location": "src/audio/Synth.js:299",
+        "returns": "boolean",
+        "static": true
+      }
+    },
+    {
+      "id": "variable:Synth.volumeConfig",
+      "type": "variable",
+      "label": "Synth._volume (defaults)",
+      "properties": {
+        "description": "Default volume levels: sfx=0.5, music=0.3",
+        "location": "src/audio/Synth.js:13-16"
+      }
+    },
+    {
+      "id": "file:src/data/levels.js",
+      "type": "file",
+      "label": "levels.js",
+      "properties": {
+        "path": "src/data/levels.js",
+        "language": "javascript",
+        "lines": 417,
+        "description": "30 Spring world level definitions with difficulty progression across 6 tiers."
+      }
+    },
+    {
+      "id": "variable:levels",
+      "type": "variable",
+      "label": "levels",
+      "properties": {
+        "description": "Array of 30 LevelDef objects, the primary level definition export.",
+        "location": "src/data/levels.js:40-374",
+        "exported": true
+      }
+    },
+    {
+      "id": "function:getLevelById",
+      "type": "function",
+      "label": "getLevelById(id)",
+      "properties": {
+        "description": "Look up a level definition by its id (1-30).",
+        "location": "src/data/levels.js:381",
+        "exported": true,
+        "returns": "LevelDef|undefined"
+      }
+    },
+    {
+      "id": "function:getLevelCount",
+      "type": "function",
+      "label": "getLevelCount()",
+      "properties": {
+        "description": "Return total number of levels defined.",
+        "location": "src/data/levels.js:389",
+        "exported": true,
+        "returns": "number"
+      }
+    },
+    {
+      "id": "function:getNextUnplayedLevel",
+      "type": "function",
+      "label": "getNextUnplayedLevel(progress)",
+      "properties": {
+        "description": "Return first uncompleted level based on progress map.",
+        "location": "src/data/levels.js:398",
+        "exported": true,
+        "returns": "LevelDef"
+      }
+    },
+    {
+      "id": "variable:springLevels",
+      "type": "variable",
+      "label": "springLevels",
+      "properties": {
+        "description": "Legacy alias for levels array (backward compatibility).",
+        "location": "src/data/levels.js:411",
+        "exported": true,
+        "deprecated": true
+      }
+    },
+    {
+      "id": "variable:getLevel",
+      "type": "variable",
+      "label": "getLevel",
+      "properties": {
+        "description": "Legacy alias for getLevelById (backward compatibility).",
+        "location": "src/data/levels.js:417",
+        "exported": true,
+        "deprecated": true
+      }
+    },
+    {
+      "id": "constant:TIER1_FLOWERS",
+      "type": "constant",
+      "label": "TIER1_FLOWERS",
+      "properties": {
+        "description": "3 flower types for tutorial/easy levels 1-5: rose, tulip, daisy",
+        "location": "src/data/levels.js:32"
+      }
+    },
+    {
+      "id": "constant:TIER2_FLOWERS",
+      "type": "constant",
+      "label": "TIER2_FLOWERS",
+      "properties": {
+        "description": "4 flower types for core levels 6-15: rose, tulip, daisy, lily",
+        "location": "src/data/levels.js:33"
+      }
+    },
+    {
+      "id": "constant:TIER3_FLOWERS",
+      "type": "constant",
+      "label": "TIER3_FLOWERS",
+      "properties": {
+        "description": "4 flower types for core-plus levels 9-15: rose, tulip, daisy, lily",
+        "location": "src/data/levels.js:34"
+      }
+    },
+    {
+      "id": "constant:TIER4_FLOWERS",
+      "type": "constant",
+      "label": "TIER4_FLOWERS",
+      "properties": {
+        "description": "5 flower types for challenging levels 16-20: rose, tulip, daisy, lily, orchid",
+        "location": "src/data/levels.js:35"
+      }
+    },
+    {
+      "id": "constant:TIER5_FLOWERS",
+      "type": "constant",
+      "label": "TIER5_FLOWERS",
+      "properties": {
+        "description": "5 flower types for hard levels 21-25: rose, tulip, daisy, lily, orchid",
+        "location": "src/data/levels.js:36"
+      }
+    },
+    {
+      "id": "constant:TIER6_FLOWERS",
+      "type": "constant",
+      "label": "TIER6_FLOWERS",
+      "properties": {
+        "description": "6 flower types for expert levels 26-30: rose, tulip, daisy, lily, orchid, violet",
+        "location": "src/data/levels.js:37"
+      }
+    },
+    {
+      "id": "type:LevelDef",
+      "type": "type-def",
+      "label": "LevelDef",
+      "properties": {
+        "description": "Level definition structure: id, moves, targetType (score|clearFlowers), targetValue, flowers[], season, special[]",
+        "location": "src/data/levels.js:20-28"
+      }
+    },
+    {
+      "id": "concept:DifficultyProgression",
+      "type": "concept",
+      "label": "Difficulty Progression",
+      "properties": {
+        "description": "6-tier difficulty: Tutorial (1-5), Core (6-15), Challenging (16-25), Expert (26-30). Moves decrease, score targets increase, flower types increase."
+      }
+    },
+    {
+      "id": "concept:BossLevels",
+      "type": "concept",
+      "label": "Boss Levels (10, 20, 30)",
+      "properties": {
+        "description": "Levels 10, 20, and 30 are boss levels combining score target with a flower-clearing target. Boss flag in special[] array."
+      }
+    },
+    {
+      "id": "file:index.html",
+      "type": "file",
+      "label": "index.html",
+      "properties": {
+        "path": "index.html",
+        "language": "html",
+        "lines": 26,
+        "description": "HTML app shell for Bloom Blast PWA. Contains canvas, service worker registration, and entry point script."
+      }
+    },
+    {
+      "id": "component:GameCanvas",
+      "type": "component",
+      "label": "#game-canvas",
+      "properties": {
+        "description": "Canvas element (id='game-canvas') where all game rendering occurs.",
+        "location": "index.html:18"
+      }
+    },
+    {
+      "id": "script:SWRegister",
+      "type": "script",
+      "label": "Service Worker Registration",
+      "properties": {
+        "description": "Inline script that registers ./sw.js as service worker.",
+        "location": "index.html:19-23"
+      }
+    },
+    {
+      "id": "script:MainEntry",
+      "type": "script",
+      "label": "Main Module Entry",
+      "properties": {
+        "description": "Module entry point: loads ./src/main.js as type='module'.",
+        "location": "index.html:24"
+      }
+    },
+    {
+      "id": "file:manifest.json",
+      "type": "file",
+      "label": "manifest.json",
+      "properties": {
+        "path": "manifest.json",
+        "language": "json",
+        "lines": 17,
+        "description": "Web App Manifest for PWA standalone mode."
+      }
+    },
+    {
+      "id": "config:PWAManifest",
+      "type": "config",
+      "label": "PWA Manifest",
+      "properties": {
+        "description": "PWA configuration: standalone display, theme #FF6B8A, background #1a1a2e, portrait orientation, name 'Bloom Blast'"
+      }
+    },
+    {
+      "id": "file:docs/game-logic.md",
+      "type": "file",
+      "label": "game-logic.md",
+      "properties": {
+        "path": "docs/game-logic.md",
+        "language": "markdown",
+        "lines": 461,
+        "description": "Comprehensive game logic documentation covering all engine systems, scene flow, event bus, and game mechanics."
+      }
+    },
+    {
+      "id": "concept:ModuleMap",
+      "type": "concept",
+      "label": "Module Map",
+      "properties": {
+        "description": "Architecture: main.js -> core/scenes/puzzle/seasons/render/audio/input/data subsystems. ~25 JS modules."
+      }
+    },
+    {
+      "id": "concept:EventBus",
+      "type": "concept",
+      "label": "Event Bus Pattern",
+      "properties": {
+        "description": "Global pub/sub communication via EventBus singleton. Events: drag-end, match, bloom, play-sound, level-complete, start-level, start-game, intro-complete, go-to-menu, canvas-click, board-bloom."
+      }
+    },
+    {
+      "id": "concept:GameLoop",
+      "type": "concept",
+      "label": "Core Game Loop",
+      "properties": {
+        "description": "rAF loop with variable dt (capped 100ms): update active scene -> render background/board/particles -> scene overlays."
+      }
+    },
+    {
+      "id": "concept:BoardGrid",
+      "type": "concept",
+      "label": "Board & Grid System",
+      "properties": {
+        "description": "7x9 grid (config.js). 2D array grid[row][col]. Gravity fill after matches: column compaction + random spawn at top. Flower type restriction per level."
+      }
+    },
+    {
+      "id": "concept:MatchDetection",
+      "type": "concept",
+      "label": "Match Detection (BFS Flood-Fill)",
+      "properties": {
+        "description": "BFS flood-fill across orthogonally connected same-type tiles. Groups >=3 returned as match groups. Handles special tiles (Seed, Rainbow, Frozen, Charged). Stalemate detection."
+      }
+    },
+    {
+      "id": "concept:Scoring",
+      "type": "concept",
+      "label": "Scoring & Stars",
+      "properties": {
+        "description": "Points: 10/tile matched, +5 chain bonus (6+), +100 rainbow, +5 cascade, +500 bloom. Stars: 1x/1.5x/2.0x target for 1/2/3 stars."
+      }
+    },
+    {
+      "id": "concept:BloomMeterSystem",
+      "type": "concept",
+      "label": "Bloom Meter",
+      "properties": {
+        "description": "20-unit gauge. Fill rates: chain 2-3=1, 4-5=3, 6+=5. Full triggers bloom event: bonus points + particle ring + 3 random tile conversions."
+      }
+    },
+    {
+      "id": "concept:ChainBonuses",
+      "type": "concept",
+      "label": "Chain Bonuses",
+      "properties": {
+        "description": "6+ chain: Seed tile spawns (releases 3 flowers when matched). 8+ chain: Rainbow Potion (matches any color)."
+      }
+    },
+    {
+      "id": "concept:SeasonalRulesConcept",
+      "type": "concept",
+      "label": "Seasonal Rules",
+      "properties": {
+        "description": "Interface: applyMove, onBloom, getModifiers. Spring: 30% bonus flower spawn, bloom triggers all Seed tiles. Summer/Autumn/Winter stubbed."
+      }
+    },
+    {
+      "id": "concept:InputSystem",
+      "type": "concept",
+      "label": "Input System (Drag-to-Connect)",
+      "properties": {
+        "description": "Pointer Events drag handler. Rules: 3+ tiles min, orthogonal adjacency, same type (except Rainbow), input disabled during animations."
+      }
+    },
+    {
+      "id": "concept:SceneFlowMachine",
+      "type": "concept",
+      "label": "Scene Flow State Machine",
+      "properties": {
+        "description": "MENU -> LEVEL INTRO -> GAMEPLAY -> COMPLETE/FAIL. Gameplay phases: idle, matching, bloom, filling, stalemate, win, lose. Cascade loop."
+      }
+    },
+    {
+      "id": "concept:SaveSystemConcept",
+      "type": "concept",
+      "label": "Save System",
+      "properties": {
+        "description": "localStorage persistence. Data: progress map, coins, settings. Methods: getLevelStars, setLevelStars (no downgrade), addCoins, getSettings, reset."
+      }
+    },
+    {
+      "id": "concept:AudioSystemOverview",
+      "type": "concept",
+      "label": "Audio System",
+      "properties": {
+        "description": "Synth.js (Web Audio procedural SFX) + AudioManager.js (wrapper). 6 sounds: match, chain, bloom, complete, fail, click. Lazy AudioContext init."
+      }
+    },
+    {
+      "id": "concept:PowerUpSystemDoc",
+      "type": "concept",
+      "label": "Power-Up System",
+      "properties": {
+        "description": "Watering Can: 3x3 area randomize. Granted 1 per win. Hotkey: Q / left bumper / touch button (post-MVP)."
+      }
+    },
+    {
+      "id": "concept:PWASupport",
+      "type": "concept",
+      "label": "PWA Support",
+      "properties": {
+        "description": "manifest.json + sw.js. Cache-first strategy (precaches all 28 JS modules + index.html). Offline play after first visit."
+      }
+    },
+    {
+      "id": "concept:FlowerTypes",
+      "type": "concept",
+      "label": "Flower Types",
+      "properties": {
+        "description": "6 types: Rose (#FF6B8A), Tulip (#FFD93D), Daisy (#6BCB77), Lily (#4D96FF), Orchid (#9B59B6), Violet (#72DDF7). Each with unique procedural drawing."
+      }
+    },
+    {
+      "id": "file:sw.js",
+      "type": "file",
+      "label": "sw.js",
+      "properties": {
+        "path": "sw.js",
+        "language": "javascript",
+        "lines": 66,
+        "description": "Service Worker for offline PWA support. Precaches all game source files."
+      }
+    },
+    {
+      "id": "constant:CACHE_NAME",
+      "type": "constant",
+      "label": "CACHE_NAME",
+      "properties": {
+        "description": "Cache version string: 'bloom-blast-v1'",
+        "location": "sw.js:6"
+      }
+    },
+    {
+      "id": "constant:PRECACHE_URLS",
+      "type": "constant",
+      "label": "PRECACHE_URLS",
+      "properties": {
+        "description": "Array of 28 URLs to precache: index.html, main.js, all modules, config, scenes, puzzle, render, audio, input, data, seasons.",
+        "location": "sw.js:8-38"
+      }
+    },
+    {
+      "id": "event-handler:sw.install",
+      "type": "event-handler",
+      "label": "SW Install",
+      "properties": {
+        "description": "Precaches all URLs on installation. Calls skipWaiting().",
+        "location": "sw.js:40-47"
+      }
+    },
+    {
+      "id": "event-handler:sw.activate",
+      "type": "event-handler",
+      "label": "SW Activate",
+      "properties": {
+        "description": "Deletes old caches (except current), claims clients.",
+        "location": "sw.js:49-58"
+      }
+    },
+    {
+      "id": "event-handler:sw.fetch",
+      "type": "event-handler",
+      "label": "SW Fetch",
+      "properties": {
+        "description": "Cache-first strategy: respond with cached resource, fallback to network fetch.",
+        "location": "sw.js:60-66"
+      }
+    },
+    {
+      "id": "file:.understand-anything/.understandignore",
+      "type": "file",
+      "label": ".understandignore",
+      "properties": {
+        "path": ".understand-anything/.understandignore",
+        "language": "unknown",
+        "lines": 11,
+        "description": "Git-ignore-style patterns for files/dirs excluded from understand-anything analysis."
+      }
+    },
+    {
+      "id": "config:IgnorePatterns",
+      "type": "config",
+      "label": "Analysis Ignore Patterns",
+      "properties": {
+        "description": "Patterns: _bmad/, _bmad-output/, assets/images/*.svg, .codegraph/, .claude/, *.svg, *.png, *.jpg"
+      }
+    },
+    {
+      "id": "concept:CascadeLoop",
+      "type": "concept",
+      "label": "Cascade Loop",
+      "properties": {
+        "description": "After gravity fill, auto-check for new matches: match -> remove -> fill -> check -> repeat until no matches, then idle."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/audio/Synth.js",
+      "target": "class:Synth",
+      "type": "CONTAINS",
+      "properties": { "description": "File contains the Synth class" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth.init",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Public initialization method" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth.resume",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Public context resume method" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth._prepare",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Private prepare helper" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth._playTone",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Private oscillator tone generator" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth._playNoise",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Private noise burst generator" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth.playMatch",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Public match sound effect" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth.playChain",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Public chain sound effect" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth.playBloom",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Public bloom sound effect" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth.playComplete",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Public level complete fanfare" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth.playFail",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Public failure sound" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth.playClick",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Public UI click sound" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth.setVolume",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Volume setter" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth.getVolume",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Volume getter" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth.mute",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Mute toggle" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "method:Synth.unmute",
+      "type": "HAS_METHOD",
+      "properties": { "description": "Unmute toggle" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "property:Synth.isReady",
+      "type": "HAS_PROPERTY",
+      "properties": { "description": "Ready state getter" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "property:Synth.isSupported",
+      "type": "HAS_PROPERTY",
+      "properties": { "description": "Static browser support check" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "variable:Synth.volumeConfig",
+      "type": "HAS_PROPERTY",
+      "properties": { "description": "Default volume configuration" }
+    },
+    {
+      "source": "concept:AudioSystemOverview",
+      "target": "class:Synth",
+      "type": "DOCUMENTS_IMPLEMENTATION",
+      "properties": { "description": "Docs describe Synth.js as Web Audio procedural SFX generator" }
+    },
+    {
+      "source": "file:src/data/levels.js",
+      "target": "type:LevelDef",
+      "type": "CONTAINS",
+      "properties": { "description": "File defines the LevelDef type structure" }
+    },
+    {
+      "source": "file:src/data/levels.js",
+      "target": "constant:TIER1_FLOWERS",
+      "type": "CONTAINS",
+      "properties": { "description": "Tier 1 flower pool" }
+    },
+    {
+      "source": "file:src/data/levels.js",
+      "target": "constant:TIER2_FLOWERS",
+      "type": "CONTAINS",
+      "properties": { "description": "Tier 2 flower pool" }
+    },
+    {
+      "source": "file:src/data/levels.js",
+      "target": "constant:TIER3_FLOWERS",
+      "type": "CONTAINS",
+      "properties": { "description": "Tier 3 flower pool" }
+    },
+    {
+      "source": "file:src/data/levels.js",
+      "target": "constant:TIER4_FLOWERS",
+      "type": "CONTAINS",
+      "properties": { "description": "Tier 4 flower pool" }
+    },
+    {
+      "source": "file:src/data/levels.js",
+      "target": "constant:TIER5_FLOWERS",
+      "type": "CONTAINS",
+      "properties": { "description": "Tier 5 flower pool" }
+    },
+    {
+      "source": "file:src/data/levels.js",
+      "target": "constant:TIER6_FLOWERS",
+      "type": "CONTAINS",
+      "properties": { "description": "Tier 6 flower pool" }
+    },
+    {
+      "source": "file:src/data/levels.js",
+      "target": "variable:levels",
+      "type": "EXPORTS",
+      "properties": { "description": "Primary export: 30 level definitions array" }
+    },
+    {
+      "source": "file:src/data/levels.js",
+      "target": "function:getLevelById",
+      "type": "EXPORTS",
+      "properties": { "description": "Export: look up level by ID" }
+    },
+    {
+      "source": "file:src/data/levels.js",
+      "target": "function:getLevelCount",
+      "type": "EXPORTS",
+      "properties": { "description": "Export: count total levels" }
+    },
+    {
+      "source": "file:src/data/levels.js",
+      "target": "function:getNextUnplayedLevel",
+      "type": "EXPORTS",
+      "properties": { "description": "Export: find next unplayed level" }
+    },
+    {
+      "source": "file:src/data/levels.js",
+      "target": "variable:springLevels",
+      "type": "EXPORTS",
+      "properties": { "description": "Export: legacy alias" }
+    },
+    {
+      "source": "file:src/data/levels.js",
+      "target": "variable:getLevel",
+      "type": "EXPORTS",
+      "properties": { "description": "Export: legacy alias" }
+    },
+    {
+      "source": "variable:levels",
+      "target": "concept:DifficultyProgression",
+      "type": "IMPLEMENTS",
+      "properties": { "description": "Levels array implements the 6-tier difficulty progression" }
+    },
+    {
+      "source": "variable:levels",
+      "target": "concept:BossLevels",
+      "type": "IMPLEMENTS",
+      "properties": { "description": "Levels 10, 20, 30 implement boss mechanics" }
+    },
+    {
+      "source": "constant:TIER1_FLOWERS",
+      "target": "concept:FlowerTypes",
+      "type": "REFERENCES",
+      "properties": { "description": "Tier 1 uses rose, tulip, daisy" }
+    },
+    {
+      "source": "constant:TIER6_FLOWERS",
+      "target": "concept:FlowerTypes",
+      "type": "REFERENCES",
+      "properties": { "description": "Tier 6 uses all 6 flower types" }
+    },
+    {
+      "source": "file:index.html",
+      "target": "file:manifest.json",
+      "type": "REFERENCES",
+      "properties": { "description": "HTML links manifest.json via <link rel='manifest'>" }
+    },
+    {
+      "source": "file:index.html",
+      "target": "file:sw.js",
+      "type": "REFERENCES",
+      "properties": { "description": "HTML registers sw.js as service worker" }
+    },
+    {
+      "source": "script:SWRegister",
+      "target": "file:sw.js",
+      "type": "REGISTERS",
+      "properties": { "description": "Inline script registers ./sw.js service worker" }
+    },
+    {
+      "source": "file:index.html",
+      "target": "component:GameCanvas",
+      "type": "CONTAINS",
+      "properties": { "description": "HTML contains the game canvas element" }
+    },
+    {
+      "source": "file:index.html",
+      "target": "script:SWRegister",
+      "type": "CONTAINS",
+      "properties": { "description": "HTML contains service worker registration script" }
+    },
+    {
+      "source": "file:index.html",
+      "target": "script:MainEntry",
+      "type": "CONTAINS",
+      "properties": { "description": "HTML loads main module entry point" }
+    },
+    {
+      "source": "file:manifest.json",
+      "target": "config:PWAManifest",
+      "type": "CONTAINS",
+      "properties": { "description": "JSON defines PWA manifest configuration" }
+    },
+    {
+      "source": "config:PWAManifest",
+      "target": "concept:PWASupport",
+      "type": "DOCUMENTS",
+      "properties": { "description": "Manifest is the PWA configuration component" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:ModuleMap",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes the full module architecture map" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:EventBus",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes event bus communication pattern" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:GameLoop",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes core rAF game loop" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:BoardGrid",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes board grid system" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:MatchDetection",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes BFS flood-fill match detection" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:Scoring",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes scoring and star calculation" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:BloomMeterSystem",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes bloom meter mechanics" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:ChainBonuses",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes chain bonus system" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:SeasonalRulesConcept",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes seasonal rules architecture" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:InputSystem",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes input system" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:SceneFlowMachine",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes scene flow state machine" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:SaveSystemConcept",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes save system" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:AudioSystemOverview",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes audio system" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:PowerUpSystemDoc",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes power-up system" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:PWASupport",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes PWA support" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:FlowerTypes",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes flower type definitions" }
+    },
+    {
+      "source": "file:docs/game-logic.md",
+      "target": "concept:CascadeLoop",
+      "type": "CONTAINS",
+      "properties": { "description": "Doc describes cascade loop mechanic" }
+    },
+    {
+      "source": "concept:ModuleMap",
+      "target": "file:src/audio/Synth.js",
+      "type": "REFERENCES",
+      "properties": { "description": "Module map docs reference Synth.js" }
+    },
+    {
+      "source": "concept:ModuleMap",
+      "target": "file:src/data/levels.js",
+      "type": "REFERENCES",
+      "properties": { "description": "Module map docs reference levels.js" }
+    },
+    {
+      "source": "concept:ModuleMap",
+      "target": "file:index.html",
+      "type": "REFERENCES",
+      "properties": { "description": "Module map entry point is loaded from index.html" }
+    },
+    {
+      "source": "concept:PWASupport",
+      "target": "file:manifest.json",
+      "type": "DOCUMENTS_IMPLEMENTATION",
+      "properties": { "description": "PWA support doc references manifest.json" }
+    },
+    {
+      "source": "concept:PWASupport",
+      "target": "file:sw.js",
+      "type": "DOCUMENTS_IMPLEMENTATION",
+      "properties": { "description": "PWA support doc references sw.js" }
+    },
+    {
+      "source": "file:sw.js",
+      "target": "constant:CACHE_NAME",
+      "type": "CONTAINS",
+      "properties": { "description": "SW defines cache version constant" }
+    },
+    {
+      "source": "file:sw.js",
+      "target": "constant:PRECACHE_URLS",
+      "type": "CONTAINS",
+      "properties": { "description": "SW defines precache URL list" }
+    },
+    {
+      "source": "file:sw.js",
+      "target": "event-handler:sw.install",
+      "type": "CONTAINS",
+      "properties": { "description": "SW has install event handler" }
+    },
+    {
+      "source": "file:sw.js",
+      "target": "event-handler:sw.activate",
+      "type": "CONTAINS",
+      "properties": { "description": "SW has activate event handler" }
+    },
+    {
+      "source": "file:sw.js",
+      "target": "event-handler:sw.fetch",
+      "type": "CONTAINS",
+      "properties": { "description": "SW has fetch event handler" }
+    },
+    {
+      "source": "event-handler:sw.install",
+      "target": "constant:PRECACHE_URLS",
+      "type": "READS",
+      "properties": { "description": "Install handler reads PRECACHE_URLS for caching" }
+    },
+    {
+      "source": "event-handler:sw.activate",
+      "target": "constant:CACHE_NAME",
+      "type": "READS",
+      "properties": { "description": "Activate handler uses CACHE_NAME for cache cleanup" }
+    },
+    {
+      "source": "event-handler:sw.fetch",
+      "target": "constant:CACHE_NAME",
+      "type": "READS",
+      "properties": { "description": "Fetch handler uses cache name for lookup" }
+    },
+    {
+      "source": "constant:PRECACHE_URLS",
+      "target": "file:index.html",
+      "type": "PRECACHES",
+      "properties": { "description": "SW precaches index.html" }
+    },
+    {
+      "source": "constant:PRECACHE_URLS",
+      "target": "file:src/audio/Synth.js",
+      "type": "PRECACHES",
+      "properties": { "description": "SW precaches Synth.js" }
+    },
+    {
+      "source": "constant:PRECACHE_URLS",
+      "target": "file:src/data/levels.js",
+      "type": "PRECACHES",
+      "properties": { "description": "SW precaches levels.js" }
+    },
+    {
+      "source": "file:.understand-anything/.understandignore",
+      "target": "config:IgnorePatterns",
+      "type": "CONTAINS",
+      "properties": { "description": "File defines file exclusion patterns for analysis" }
+    },
+    {
+      "source": "concept:Scoring",
+      "target": "concept:BloomMeterSystem",
+      "type": "RELATED_TO",
+      "properties": { "description": "Scoring and bloom meter are related game mechanics" }
+    },
+    {
+      "source": "concept:MatchDetection",
+      "target": "concept:ChainBonuses",
+      "type": "TRIGGERS",
+      "properties": { "description": "Match detection triggers chain bonus evaluation" }
+    },
+    {
+      "source": "concept:MatchDetection",
+      "target": "concept:CascadeLoop",
+      "type": "TRIGGERS",
+      "properties": { "description": "Matches trigger cascade loop of re-fill + re-check" }
+    },
+    {
+      "source": "concept:BoardGrid",
+      "target": "concept:CascadeLoop",
+      "type": "ENABLES",
+      "properties": { "description": "Board gravity fill enables cascade loop" }
+    },
+    {
+      "source": "concept:InputSystem",
+      "target": "concept:MatchDetection",
+      "type": "FEEDS_INTO",
+      "properties": { "description": "Player drag input feeds into match detection" }
+    },
+    {
+      "source": "concept:BloomMeterSystem",
+      "target": "concept:SeasonalRulesConcept",
+      "type": "TRIGGERS",
+      "properties": { "description": "Bloom activation triggers seasonal onBloom rules" }
+    },
+    {
+      "source": "concept:SceneFlowMachine",
+      "target": "concept:GameLoop",
+      "type": "IMPLEMENTS",
+      "properties": { "description": "Scene flow is managed within the game loop" }
+    },
+    {
+      "source": "concept:EventBus",
+      "target": "file:docs/game-logic.md",
+      "type": "IS_DOCUMENTED_IN",
+      "properties": { "description": "Event bus is comprehensively documented" }
+    },
+    {
+      "source": "concept:FlowerTypes",
+      "target": "constant:TIER6_FLOWERS",
+      "type": "IS_REFERENCED_BY",
+      "properties": { "description": "All 6 flower types used in Tier 6 expert levels" }
+    },
+    {
+      "source": "component:GameCanvas",
+      "target": "script:MainEntry",
+      "type": "IS_USED_BY",
+      "properties": { "description": "Canvas is initialized by main.js module" }
+    },
+    {
+      "source": "event-handler:sw.fetch",
+      "target": "concept:PWASupport",
+      "type": "IMPLEMENTS",
+      "properties": { "description": "Cache-first fetch implements PWA offline support" }
+    },
+    {
+      "source": "config:PWAManifest",
+      "target": "file:index.html",
+      "type": "CONFIGURES",
+      "properties": { "description": "Manifest configures how the app appears when installed from index.html" }
+    },
+    {
+      "source": "class:Synth",
+      "target": "concept:AudioSystemOverview",
+      "type": "IS_DOCUMENTED_IN",
+      "properties": { "description": "Synth is documented in the Audio System section of game-logic.md" }
+    },
+    {
+      "source": "variable:levels",
+      "target": "concept:DifficultyProgression",
+      "type": "IMPLEMENTS",
+      "properties": { "description": "Levels array encodes the 6-tier difficulty curve" }
+    },
+    {
+      "source": "function:getNextUnplayedLevel",
+      "target": "variable:levels",
+      "type": "READS",
+      "properties": { "description": "Walks levels array to find next unplayed level" }
+    },
+    {
+      "source": "function:getLevelById",
+      "target": "variable:levels",
+      "type": "READS",
+      "properties": { "description": "Searches levels array by id" }
+    },
+    {
+      "source": "method:Synth._playTone",
+      "target": "method:Synth._prepare",
+      "type": "CALLS",
+      "properties": { "description": "_playTone calls _prepare to ensure AudioContext is ready" }
+    },
+    {
+      "source": "method:Synth._playNoise",
+      "target": "method:Synth._prepare",
+      "type": "CALLS",
+      "properties": { "description": "_playNoise calls _prepare to ensure AudioContext is ready" }
+    },
+    {
+      "source": "method:Synth.playMatch",
+      "target": "method:Synth._playTone",
+      "type": "CALLS",
+      "properties": { "description": "playMatch uses _playTone for C5 and E5 tones" }
+    },
+    {
+      "source": "method:Synth.playChain",
+      "target": "method:Synth._playTone",
+      "type": "CALLS",
+      "properties": { "description": "playChain uses _playTone for ascending semitone sequence" }
+    },
+    {
+      "source": "method:Synth.playBloom",
+      "target": "method:Synth._prepare",
+      "type": "CALLS",
+      "properties": { "description": "playBloom calls _prepare for direct oscillator + noise" }
+    },
+    {
+      "source": "method:Synth.playBloom",
+      "target": "method:Synth._playTone",
+      "type": "CALLS",
+      "properties": { "description": "playBloom adds accompanying sine chord" }
+    },
+    {
+      "source": "method:Synth.playBloom",
+      "target": "method:Synth._playNoise",
+      "type": "CALLS",
+      "properties": { "description": "playBloom adds sparkle noise layer" }
+    },
+    {
+      "source": "method:Synth.playComplete",
+      "target": "method:Synth._playTone",
+      "type": "CALLS",
+      "properties": { "description": "playComplete uses _playTone for arpeggio and chord" }
+    },
+    {
+      "source": "method:Synth.playFail",
+      "target": "method:Synth._prepare",
+      "type": "CALLS",
+      "properties": { "description": "playFail calls _prepare for direct oscillator" }
+    },
+    {
+      "source": "method:Synth.playFail",
+      "target": "method:Synth._playTone",
+      "type": "CALLS",
+      "properties": { "description": "playFail adds soft sub tone" }
+    },
+    {
+      "source": "method:Synth.playClick",
+      "target": "method:Synth._playTone",
+      "type": "CALLS",
+      "properties": { "description": "playClick uses _playTone for double-tap" }
+    },
+    {
+      "source": "method:Synth.mute",
+      "target": "method:Synth.getVolume",
+      "type": "CALLS",
+      "properties": { "description": "mute saves current volume via getVolume" }
+    },
+    {
+      "source": "method:Synth.unmute",
+      "target": "method:Synth.setVolume",
+      "type": "CALLS",
+      "properties": { "description": "unmute restores previous volume" }
+    },
+    {
+      "source": "method:Synth.setVolume",
+      "target": "variable:Synth.volumeConfig",
+      "type": "WRITES",
+      "properties": { "description": "setVolume writes to volume config" }
+    }
+  ]
+}
