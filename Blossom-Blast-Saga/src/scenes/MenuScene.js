@@ -40,7 +40,8 @@ export class MenuScene {
     this.state = {
       scene: 'menu',
       buttons: [
-        { id: 'play', x: 0, y: 420, w: 200, h: 56, label: 'Play', color: '#FF6B8A' },
+        { id: 'play', x: 0, y: 400, w: 200, h: 52, label: 'Play', color: '#FF6B8A' },
+        { id: 'daily', x: 0, y: 470, w: 200, h: 44, label: 'Daily Challenge', color: '#6BCB77' },
       ],
     };
 
@@ -211,6 +212,8 @@ export class MenuScene {
       ) {
         if (btn.id === 'play') {
           bus.emit('start-game');
+        } else if (btn.id === 'daily') {
+          bus.emit('daily-challenge');
         }
         break;
       }

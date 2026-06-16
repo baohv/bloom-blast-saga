@@ -17,6 +17,7 @@
 
 import { bus } from '../core/EventBus.js';
 import { springLevels } from '../data/levels.js';
+import { generateEndlessLevel, isEndlessLevel } from '../data/procedural.js';
 
 /** Duration per star entrance animation (ms). */
 const STAR_INTERVAL = 400;
@@ -203,17 +204,24 @@ export class LevelCompleteScene {
       const btnY = 90;
 
       if (this.won) {
-        const nextLevelId = this.level < springLevels.length ? this.level + 1 : null;
-        if (nextLevelId) {
-          this.nextBtn = { x: 0, y: btnY, w: btnW, h: btnH, id: 'next', label: 'Next Level' };
-          this._drawButton(ctx, 0, btnY, btnW, btnH, 'Next Level', '#FF6B8A');
+        // Endless mode or daily challenge → generate next endless level
+        if (this.level === 0 || this.level >= 120) {
+          const nextId = this.level === 0 ? 121 : this.level + 1;
+          this.nextBtn = { x: 0, y: btnY, w: btnW, h: btnH, id: 'next-endless', label: 'Continue' };
+          this._drawButton(ctx, 0, btnY, btnW, btnH, 'Continue', '#4CAF50');
         } else {
-          // Final level — show "You Win!" message + Menu button
-          ctx.font = '20px Arial, sans-serif';
-          ctx.fillStyle = '#FFD700';
-          ctx.fillText('You completed all levels!', 0, btnY - 30);
-          this.menuBtn = { x: 0, y: btnY + 10, w: btnW, h: btnH, id: 'menu', label: 'Menu' };
-          this._drawButton(ctx, 0, btnY + 10, btnW, btnH, 'Menu', '#555555');
+          const nextLevelId = this.level < springLevels.length ? this.level + 1 : null;
+          if (nextLevelId) {
+            this.nextBtn = { x: 0, y: btnY, w: btnW, h: btnH, id: 'next', label: 'Next Level' };
+            this._drawButton(ctx, 0, btnY, btnW, btnH, 'Next Level', '#FF6B8A');
+          } else {
+            // Final world level — show "You Win!" + generate endless
+            ctx.font = '20px Arial, sans-serif';
+            ctx.fillStyle = '#FFD700';
+            ctx.fillText('You completed all worlds!', 0, btnY - 30);
+            this.nextBtn = { x: 0, y: btnY + 10, w: btnW, h: btnH, id: 'next-endless', label: 'Endless Mode' };
+            this._drawButton(ctx, 0, btnY + 10, btnW, btnH, 'Endless Mode', '#4CAF50');
+          }
         }
       } else {
         this.retryBtn = { x: -95, y: btnY, w: btnW, h: btnH, id: 'retry', label: 'Retry' };
@@ -287,10 +295,24 @@ export class LevelCompleteScene {
         }
         break;
       }
+      case 'next-endless': {
+        const nextId = this.level <= 0 ? 121 : this.level + 1;
+        const level = generateEndlessLevel(nextId);
+        bus.emit('start-level', level);
+        break;
+      }
       case 'retry': {
-        const currentLevel = springLevels.find(l => l.id === this.level);
-        if (currentLevel) {
-          bus.emit('start-level', currentLevel);
+        if (this.level === 0 || this.level >= 121) {
+          // Daily or endless: generate fresh level on retry
+          const level = this.level === 0
+            ? generateDailyChallenge()
+            : generateEndlessLevel(this.level);
+          bus.emit('start-level', level);
+        } else {
+          const currentLevel = springLevels.find(l => l.id === this.level);
+          if (currentLevel) {
+            bus.emit('start-level', currentLevel);
+          }
         }
         break;
       }

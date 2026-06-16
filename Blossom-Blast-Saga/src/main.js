@@ -21,7 +21,8 @@ import { MenuScene } from './scenes/MenuScene.js';
 import { LevelIntroScene } from './scenes/LevelIntroScene.js';
 import { GameplayScene } from './scenes/GameplayScene.js';
 import { LevelCompleteScene } from './scenes/LevelCompleteScene.js';
-import { getNextUnplayedLevel, getLevel } from './data/levels.js';
+import { getNextUnplayedLevel, getLevel, getLevelCount } from './data/levels.js';
+import { generateEndlessLevel, generateDailyChallenge, isEndlessLevel } from './data/procedural.js';
 import { save } from './core/SaveManager.js';
 
 // ---------------------------------------------------------------------------
@@ -140,6 +141,13 @@ bus.on('start-game', () => {
   bus.emit('start-level', nextLevel);
 });
 
+bus.on('daily-challenge', () => {
+  audio.play('click');
+  const level = generateDailyChallenge();
+  lastLevelData = level;
+  bus.emit('start-level', level);
+});
+
 bus.on('start-level', (levelData) => {
   audio.play('click');
   lastLevelData = levelData;
@@ -184,10 +192,9 @@ bus.on('intro-complete', () => {
 bus.on('level-complete', (result) => {
   const { level, score, stars, won } = result;
 
-  // Save progress if won
-  if (won) {
+  // Save progress if won (skip for daily challenges and endless)
+  if (won && level > 0 && !isEndlessLevel(level)) {
     save.setLevelStars(level, stars);
-    // Award coins
     const coinReward = stars * 5;
     save.addCoins(coinReward);
   }
