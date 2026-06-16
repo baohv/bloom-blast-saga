@@ -175,6 +175,7 @@ bus.on('start-level', (levelData) => {
   levelIntroScene.enter({
     level: levelData.id,
     objective,
+    season: levelData.season || 'spring',
   });
 });
 

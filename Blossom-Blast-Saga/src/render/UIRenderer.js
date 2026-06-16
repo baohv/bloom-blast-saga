@@ -146,6 +146,58 @@ class UIRenderer {
   }
 
   /**
+   * Draw the current level number in the bottom-left of the HUD.
+   * @param {CanvasRenderingContext2D} ctx
+   * @param {number} level
+   */
+  renderLevelNumber(ctx, level) {
+    ctx.save();
+    ctx.font = `13px ${FONT}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    const label = level === 0 ? 'Daily' : `Level ${level}`;
+    ctx.fillText(label, 16, this.canvasHeight - 12);
+    ctx.restore();
+  }
+
+  /**
+   * Draw the power-up indicator pill next to the bloom meter.
+   * @param {CanvasRenderingContext2D} ctx
+   * @param {Object} powerUp - { type, count } or null
+   */
+  renderPowerUp(ctx, powerUp) {
+    if (!powerUp || powerUp.count <= 0) return;
+    ctx.save();
+
+    const x = this.canvasWidth - 16;
+    const y = 40;
+    const size = 24;
+
+    // Background pill
+    ctx.beginPath();
+    _roundRect(ctx, x - 76, y - 2, 76, size + 4, 12);
+    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    ctx.fill();
+
+    // Icon
+    ctx.font = `16px ${FONT}`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    const icon = powerUp.type === 'watering_can' ? '💧' : '🌻';
+    ctx.fillText(icon, x - 8, y + size / 2);
+
+    // Label
+    ctx.font = `10px ${FONT}`;
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.textAlign = 'right';
+    const label = powerUp.type === 'watering_can' ? 'Water' : 'Boost';
+    ctx.fillText(label, x - 20, y + size / 2);
+
+    ctx.restore();
+  }
+
+  /**
    * Draw star rating display (filled vs empty stars).
    * @param {CanvasRenderingContext2D} ctx
    * @param {number} stars - Number of filled stars (0-3)

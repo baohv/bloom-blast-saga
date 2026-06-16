@@ -182,54 +182,74 @@ class Renderer {
   _drawSeasonalDecor(ctx) {
     ctx.save();
 
+    // Cache timestamp once for all seasonal animations (avoids 8+ _now calls)
+    const _now = _now;
+
     switch (this.season) {
       case 'spring':
-        // Scattered light green dots (blossoms)
-        ctx.fillStyle = 'rgba(255,200,230,0.15)';
-        for (let i = 0; i < 12; i++) {
-          const sx = (i * 137 + 50) % this.width;
-          const sy = (i * 89 + 20) % 180;
+        // Cherry blossom petals floating down
+        ctx.fillStyle = 'rgba(255,180,210,0.25)';
+        for (let i = 0; i < 15; i++) {
+          const t = _now * 0.0003 + i * 2.1;
+          const sx = ((i * 137 + 50 + Math.sin(t) * 30) % this.width);
+          const sy = ((i * 89 + 20 + t * 20) % 200);
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(t + i);
           ctx.beginPath();
-          ctx.arc(sx, sy, 3 + (i % 3), 0, Math.PI * 2);
+          ctx.ellipse(0, 0, 6, 3, 0, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
         }
         break;
 
       case 'summer':
-        // Sun glow
-        const gradient = ctx.createRadialGradient(this.width * 0.8, 30, 0, this.width * 0.8, 30, 100);
-        gradient.addColorStop(0, 'rgba(255,200,50,0.2)');
+        // Sun glow + heat shimmer (animated)
+        const sunY = 40 + Math.sin(_now * 0.001) * 5;
+        const gradient = ctx.createRadialGradient(this.width * 0.85, sunY, 0, this.width * 0.85, sunY, 140);
+        gradient.addColorStop(0, 'rgba(255,220,80,0.3)');
+        gradient.addColorStop(0.4, 'rgba(255,200,50,0.15)');
         gradient.addColorStop(1, 'rgba(255,200,50,0)');
         ctx.fillStyle = gradient;
-        ctx.beginPath();
-        ctx.arc(this.width * 0.8, 30, 100, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillRect(this.width * 0.85 - 140, sunY - 140, 280, 280);
+        // Small sun rays
+        ctx.strokeStyle = 'rgba(255,220,80,0.08)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 8; i++) {
+          const a = i / 8 * Math.PI * 2 + _now * 0.0002;
+          ctx.beginPath();
+          ctx.moveTo(this.width * 0.85 + Math.cos(a) * 30, sunY + Math.sin(a) * 30);
+          ctx.lineTo(this.width * 0.85 + Math.cos(a) * 60, sunY + Math.sin(a) * 60);
+          ctx.stroke();
+        }
         break;
 
       case 'autumn':
-        // Falling leaves (static decorative)
-        ctx.fillStyle = 'rgba(255,150,50,0.1)';
-        for (let i = 0; i < 8; i++) {
-          const lx = (i * 173 + 30) % this.width;
-          const ly = (i * 61 + 10) % 160;
+        // Drifting leaves (animated)
+        ctx.fillStyle = 'rgba(255,160,60,0.2)';
+        for (let i = 0; i < 12; i++) {
+          const t = _now * 0.0004 + i * 1.7;
+          const lx = ((i * 173 + 30 + Math.sin(t * 0.7) * 40) % this.width);
+          const ly = ((i * 61 + 10 + t * 15) % 200);
           ctx.save();
           ctx.translate(lx, ly);
-          ctx.rotate(i * 0.8);
+          ctx.rotate(t * 0.5);
           ctx.beginPath();
-          ctx.ellipse(0, 0, 8, 4, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, 10, 5, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
         break;
 
       case 'winter':
-        // Snowflake specks
-        ctx.fillStyle = 'rgba(255,255,255,0.15)';
-        for (let i = 0; i < 15; i++) {
-          const sx = (i * 97 + 15) % this.width;
-          const sy = (i * 53 + 5) % 200;
+        // Snowflakes falling (animated)
+        for (let i = 0; i < 20; i++) {
+          const t = _now * 0.0005 + i * 3.1;
+          const sx = ((i * 97 + 15 + Math.sin(t) * 20) % this.width);
+          const sy = ((i * 53 + 5 + t * 25) % 250);
           ctx.beginPath();
-          ctx.arc(sx, sy, 1.5, 0, Math.PI * 2);
+          ctx.arc(sx, sy, 1.5 + Math.sin(t + i) * 0.5, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(200,230,255,' + (0.2 + Math.sin(t * 2) * 0.1) + ')'
           ctx.fill();
         }
         break;
@@ -345,6 +365,9 @@ class Renderer {
     }
     if (gameState.bloomFill !== undefined) {
       this.uiRenderer.renderBloomMeter(ctx, gameState.bloomFill, gameState.bloomCapacity);
+    }
+    if (gameState.level !== undefined) {
+      this.uiRenderer.renderLevelNumber(ctx, gameState.level);
     }
     if (gameState.movesRemaining !== undefined) {
       this.uiRenderer.renderMoves(ctx, gameState.movesRemaining);

@@ -115,6 +115,10 @@ export class GameplayScene {
     this._hintPath = null;
     this._hintActive = false;
 
+    /** @private Invalid move feedback — flashing red overlay. */
+    this._invalidTimer = 0;
+    this._invalidActive = false;
+
     /** @private Game flow state machine. */
     this._phase = 'idle'; // idle | matching | filling | cascade | bloom | win | lose
     this._phaseTimer = 0;
@@ -268,8 +272,8 @@ export class GameplayScene {
     // Update particles (dt is in seconds for the particle system)
     particles.update(dt / 1000);
 
-    // Handle bloom overlay timing — just track the visual fade; the
-    // actual conversion is done via setTimeout in _triggerBloomSequence.
+    // Handle bloom overlay timing — track the visual fade.
+    // Actual fill+gaps is done via setTimeout in _triggerBloomSequence.
     if (this._bloomActive) {
       this._bloomTimer += dt;
       if (this._bloomTimer > 1200) {
@@ -293,6 +297,11 @@ export class GameplayScene {
         this._idleTimer += dt;
         if (this._idleTimer > 10000 && !this._hintActive) {
           this._showHint();
+        }
+        // Invalid feedback timer (frame-rate independent)
+        if (this._invalidActive) {
+          this._invalidTimer += dt;
+          if (this._invalidTimer > 200) this._invalidActive = false;
         }
         break;
 
@@ -338,6 +347,9 @@ export class GameplayScene {
     // reference we set.  BoardRenderer is called from the external Renderer.
     // Particles are rendered by Renderer too.  Here we draw only scene-
     // specific overlays.
+
+    // Invalid move flash (brief red overlay)
+    this._renderInvalidFeedback(ctx, w, h);
 
     // Bloom overlay
     if (this._bloomActive) {
@@ -395,15 +407,20 @@ export class GameplayScene {
   _onDragEnd(path) {
     this._clearHint(); // player interacted — hide hint
     if (this._phase !== 'idle') return;
-    if (!path || path.length < MIN_MATCH) return;
+
+    // Invalid path feedback — flash red briefly
+    if (!path || path.length < MIN_MATCH) {
+      this._triggerInvalidFeedback();
+      return;
+    }
 
     // Validate all tiles in the path exist and are the same type
     const firstTile = this.board.getTile(path[0].row, path[0].col);
-    if (!firstTile) return;
+    if (!firstTile) { this._triggerInvalidFeedback(); return; }
 
     for (const pos of path) {
       const tile = this.board.getTile(pos.row, pos.col);
-      if (!tile || tile.type !== firstTile.type) return;
+      if (!tile || tile.type !== firstTile.type) { this._triggerInvalidFeedback(); return; }
     }
 
     // Disable input during processing
@@ -589,20 +606,36 @@ export class GameplayScene {
     // Apply seasonal bloom rule (e.g., Summer: consume charged, Autumn: uncover leaves)
     this.seasonManager.onBloom(this.board);
 
-    // Visual effects
+    // Visual effects — flash + bloom
     this._bloomActive = true;
     this._bloomTimer = 0;
 
-    // Notify board renderer for flash overlay
+    // Notify board renderer for golden flash overlay
     bus.emit('board-bloom');
 
-    // Particle burst
+    // Particle burst — golden ring + star burst + colored petals
     const cx = this._canvasWidth / 2;
     const cy = 200;
     particles.emitRing(cx, cy, 150, 40, '#FFD700');
     particles.emit(cx, cy, 25, '#FFD700', {
       speed: 5, life: 1.2, size: 5, type: 'star'
     });
+    // Additional colorful petal burst for more juice
+    for (const color of ['#FF6B8A', '#FFD93D', '#6BCB77', '#4D96FF', '#9B59B6']) {
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 60 + Math.random() * 80;
+      particles.emit(cx + Math.cos(angle) * dist, cy + Math.sin(angle) * dist, 8, color, {
+        speed: 3, life: 0.8, size: 4, type: 'petal', gravity: true
+      });
+    }
+
+    // Animate all tiles with a brief scale pop
+    for (const tile of this.board.getAllTiles()) {
+      if (tile && tile.state !== TILE_STATE.MATCHED) {
+        tile.scale = 1.15;
+        tween.to(tile, { scale: 1 }, 400, 'easeOutBounce');
+      }
+    }
 
     // Pick tiles to convert during bloom
     this._pickBloomConvertTargets();
@@ -998,22 +1031,38 @@ export class GameplayScene {
    * @private
    */
   _renderBloomOverlay(ctx, w, h) {
-    const progress = this._bloomTimer / 800;
-    const alpha = progress < 0.3
-      ? (progress / 0.3) * 0.5
-      : 0.5 * (1 - (progress - 0.3) / 0.7);
-
-    if (alpha <= 0) return;
+    const progress = this._bloomTimer / 1000;
+    if (progress >= 1) return;
 
     ctx.save();
-    ctx.globalAlpha = alpha;
 
-    const gradient = ctx.createRadialGradient(w / 2, 200, 0, w / 2, 200, 350);
-    gradient.addColorStop(0, 'rgba(255, 215, 0, 0.9)');
-    gradient.addColorStop(0.4, 'rgba(255, 215, 0, 0.4)');
-    gradient.addColorStop(1, 'rgba(255, 215, 0, 0)');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, w, h);
+    // Phase 1: White flash (0-15%) → Phase 2: Gold glow (15-60%) → Phase 3: Fade out (60-100%)
+    if (progress < 0.15) {
+      // Bright white flash
+      const flashAlpha = (progress / 0.15) * 0.6;
+      ctx.globalAlpha = flashAlpha;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+    } else if (progress < 0.6) {
+      // Golden radial glow
+      const glowAlpha = 0.5 * (1 - (progress - 0.15) / 0.45);
+      ctx.globalAlpha = glowAlpha;
+      const gradient = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, 300);
+      gradient.addColorStop(0, 'rgba(255, 215, 0, 0.7)');
+      gradient.addColorStop(0.5, 'rgba(255, 215, 0, 0.3)');
+      gradient.addColorStop(1, 'rgba(255, 215, 0, 0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, w, h);
+    } else {
+      // Fade out
+      const fadeAlpha = 0.25 * (1 - (progress - 0.6) / 0.4);
+      ctx.globalAlpha = fadeAlpha;
+      const gradient = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, 250);
+      gradient.addColorStop(0, 'rgba(255, 215, 0, 0.4)');
+      gradient.addColorStop(1, 'rgba(255, 215, 0, 0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, w, h);
+    }
 
     ctx.restore();
   }
@@ -1256,6 +1305,30 @@ export class GameplayScene {
     this._hintActive = false;
     this._hintPath = null;
     this._idleTimer = 0;
+  }
+
+  // ── Invalid Feedback ──────────────────────────────────────────────
+
+  /** Trigger the red flash for invalid input. */
+  _triggerInvalidFeedback() {
+    this._invalidActive = true;
+    this._invalidTimer = 0;
+  }
+
+  /**
+   * Render the invalid feedback overlay (red flash).
+   * Called from render() — fades out over 200ms.
+   */
+  _renderInvalidFeedback(ctx, w, h) {
+    if (!this._invalidActive) return;
+    const progress = this._invalidTimer / 200;
+    if (progress >= 1) { this._invalidActive = false; return; }
+    const alpha = (1 - progress) * 0.5;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#FF0000';
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
   }
 
   /**

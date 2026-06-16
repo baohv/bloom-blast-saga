@@ -136,26 +136,26 @@ export class MenuScene {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // Glow layer
+    // Rose glow behind main title
     ctx.shadowColor = '#FF6B8A';
-    ctx.shadowBlur = 40;
-
-    ctx.font = 'bold 52px Arial, sans-serif';
+    ctx.shadowBlur = 60;
+    ctx.font = `bold 56px 'Segoe UI', system-ui, -apple-system, sans-serif`;
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText('Bloom Blast', w / 2, 180);
+    ctx.fillText('Bloom Blast', w / 2, 160);
 
+    // Gold glow for subtitle
     ctx.shadowColor = '#FFD700';
-    ctx.shadowBlur = 30;
-    ctx.font = 'bold 38px Arial, sans-serif';
+    ctx.shadowBlur = 40;
+    ctx.font = `bold 36px 'Segoe UI', system-ui, -apple-system, sans-serif`;
     ctx.fillStyle = '#FFD700';
-    ctx.fillText('Saga', w / 2, 240);
+    ctx.fillText('Saga', w / 2, 220);
 
     ctx.shadowBlur = 0;
 
     // Subtitle
-    ctx.font = '16px Arial, sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.4)';
-    ctx.fillText('A Match-3 Adventure', w / 2, 290);
+    ctx.font = `15px 'Segoe UI', system-ui, -apple-system, sans-serif`;
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillText('A Match-3 Adventure', w / 2 + 2, 268);
 
     // ── Decorative flower icons (static) ──────────────────────────
     const decoFlowers = [
@@ -183,7 +183,7 @@ export class MenuScene {
     }
 
     // ── Version ───────────────────────────────────────────────────
-    ctx.font = '12px Arial, sans-serif';
+    ctx.font = `12px 'Segoe UI', system-ui, -apple-system, sans-serif`;
     ctx.fillStyle = 'rgba(255,255,255,0.15)';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
@@ -233,7 +233,7 @@ export class MenuScene {
   _drawButton(ctx, cx, cy, w, h, label, color) {
     const rx = cx - w / 2;
     const ry = cy - h / 2;
-    const radius = h / 3;
+    const radius = 8; // UX spec: 8px radius
 
     ctx.save();
 
@@ -242,24 +242,16 @@ export class MenuScene {
     ctx.shadowBlur = 8;
     ctx.shadowOffsetY = 3;
 
-    // Background gradient
+    // Background — solid fill per UX spec
     ctx.beginPath();
-    ctx.roundRect(rx, ry, w, h, radius);
-    const grad = ctx.createLinearGradient(rx, ry, rx, ry + h);
-    grad.addColorStop(0, this._lighten(color, 0.2));
-    grad.addColorStop(1, color);
-    ctx.fillStyle = grad;
+    _roundRect(ctx, rx, ry, w, h, radius);
+    ctx.fillStyle = color;
     ctx.fill();
-
-    // Border highlight
-    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
 
     ctx.shadowBlur = 0;
 
     // Label
-    ctx.font = 'bold 20px Arial, sans-serif';
+    ctx.font = `bold 18px 'Segoe UI', system-ui, -apple-system, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#FFFFFF';
@@ -309,4 +301,26 @@ export class MenuScene {
     const b = parseInt(hex.slice(5, 7), 16);
     return `rgb(${Math.min(255, r + (255 - r) * factor)},${Math.min(255, g + (255 - g) * factor)},${Math.min(255, b + (255 - b) * factor)})`;
   }
+}
+
+/**
+ * Polyfill for CanvasRenderingContext2D.roundRect.
+ */
+function _roundRect(ctx, x, y, w, h, r) {
+  if (typeof ctx.roundRect === 'function') {
+    ctx.roundRect(x, y, w, h, r);
+    return;
+  }
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
 }

@@ -35,6 +35,7 @@ export class LevelIntroScene {
   enter(data) {
     this.level = (data && data.level) || 1;
     this.objective = (data && data.objective) || '';
+    this.season = (data && data.season) || 'spring';
     this.elapsed = 0;
     this.running = true;
 
@@ -42,6 +43,7 @@ export class LevelIntroScene {
       scene: 'levelIntro',
       level: this.level,
       objective: this.objective,
+      season: this.season,
     };
   }
 
@@ -85,23 +87,40 @@ export class LevelIntroScene {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // Glow
+    // Season color
+    const seasonColors = { spring: '#6BCB77', summer: '#FFD93D', autumn: '#FF8C42', winter: '#72DDF7' };
+    const seasonColor = seasonColors[this.season] || '#FFD700';
+    const seasonNames = { spring: '🌸 Spring', summer: '☀️ Summer', autumn: '🍂 Autumn', winter: '❄️ Winter' };
+    const seasonLabel = seasonNames[this.season] || 'Spring';
+
+    ctx.shadowColor = seasonColor;
+    ctx.shadowBlur = 10;
+    ctx.font = `16px 'Segoe UI', system-ui, -apple-system, sans-serif`;
+    ctx.fillStyle = seasonColor;
+    ctx.fillText(seasonLabel, 0, -65);
+
+    // Level title glow
     ctx.shadowColor = '#FFD700';
     ctx.shadowBlur = 20;
-
-    ctx.font = 'bold 48px Arial, sans-serif';
+    ctx.font = `bold 48px 'Segoe UI', system-ui, -apple-system, sans-serif`;
     ctx.fillStyle = '#FFD700';
     ctx.fillText(`Level ${this.level}`, 0, -20);
 
     ctx.shadowBlur = 0;
 
     // Objective
-    ctx.font = '20px Arial, sans-serif';
+    ctx.font = `20px 'Segoe UI', system-ui, -apple-system, sans-serif`;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
     ctx.fillText(this.objective, 0, 40);
 
+    // Season accent line
+    ctx.fillStyle = seasonColor;
+    ctx.globalAlpha = alpha * 0.3;
+    ctx.fillRect(-60, -48, 120, 2);
+
     // Hint text
-    ctx.font = '14px Arial, sans-serif';
+    ctx.globalAlpha = alpha;
+    ctx.font = `14px 'Segoe UI', system-ui, -apple-system, sans-serif`;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
     const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.003);
     ctx.globalAlpha = alpha * (0.3 + 0.4 * pulse);
