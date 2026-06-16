@@ -1,5 +1,15 @@
 const DT_CAP = 100; // ms — prevent spiral-of-death on tab-switch or stutter
 
+/**
+ * requestAnimationFrame polyfill for Node.js test environments.
+ */
+const _rAF = typeof requestAnimationFrame !== 'undefined'
+  ? requestAnimationFrame
+  : (fn) => setTimeout(() => fn(performance.now()), 16);
+const _cAF = typeof cancelAnimationFrame !== 'undefined'
+  ? cancelAnimationFrame
+  : (id) => clearTimeout(id);
+
 export class GameLoop {
   /**
    * @param {Object} hooks
@@ -23,14 +33,14 @@ export class GameLoop {
     if (this.running) return;
     this.running = true;
     this._lastTime = performance.now();
-    this._rafId = requestAnimationFrame(this._boundTick);
+    this._rafId = _rAF(this._boundTick);
   }
 
   stop() {
     if (!this.running) return;
     this.running = false;
     if (this._rafId !== null) {
-      cancelAnimationFrame(this._rafId);
+      _cAF(this._rafId);
       this._rafId = null;
     }
   }
@@ -54,7 +64,7 @@ export class GameLoop {
     this._update(dt);
     this._render();
 
-    this._rafId = requestAnimationFrame(this._boundTick);
+    this._rafId = _rAF(this._boundTick);
   }
 
   /**

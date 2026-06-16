@@ -25,7 +25,9 @@ class Synth {
     if (this._initialized) return true;
 
     try {
-      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+      if (!AC) { console.warn('[Synth] Web Audio not available'); return false; }
+      this.ctx = new AC();
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = this._volume.sfx;
       this.masterGain.connect(this.ctx.destination);
@@ -297,7 +299,7 @@ class Synth {
    * @returns {boolean}
    */
   static get isSupported() {
-    return !!(window.AudioContext || window.webkitAudioContext);
+    return typeof window !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext);
   }
 }
 
