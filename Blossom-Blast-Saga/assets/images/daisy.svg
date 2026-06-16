@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 64 64">
+  <!-- Petals around center -->
+  <g fill="#6BCB77" stroke="#4DAF5F" stroke-width="0.5">
+    <ellipse cx="0" cy="-18" rx="5" ry="10"/>
+    <ellipse cx="0" cy="-18" rx="5" ry="10" transform="rotate(30)"/>
+    <ellipse cx="0" cy="-18" rx="5" ry="10" transform="rotate(60)"/>
+    <ellipse cx="0" cy="-18" rx="5" ry="10" transform="rotate(90)"/>
+    <ellipse cx="0" cy="-18" rx="5" ry="10" transform="rotate(120)"/>
+    <ellipse cx="0" cy="-18" rx="5" ry="10" transform="rotate(150)"/>
+    <ellipse cx="0" cy="-18" rx="5" ry="10" transform="rotate(180)"/>
+    <ellipse cx="0" cy="-18" rx="5" ry="10" transform="rotate(210)"/>
+    <ellipse cx="0" cy="-18" rx="5" ry="10" transform="rotate(240)"/>
+    <ellipse cx="0" cy="-18" rx="5" ry="10" transform="rotate(270)"/>
+    <ellipse cx="0" cy="-18" rx="5" ry="10" transform="rotate(300)"/>
+    <ellipse cx="0" cy="-18" rx="5" ry="10" transform="rotate(330)"/>
+  </g>
+  <!-- Center disc -->
+  <circle cx="0" cy="0" r="8" fill="#FFD93D"/>
+  <circle cx="0" cy="0" r="5" fill="#C8A020" opacity="0.6"/>
+  <!-- Center dots -->
+  <circle cx="-2" cy="-2" r="1" fill="#A08010"/>
+  <circle cx="2" cy="-2" r="1" fill="#A08010"/>
+  <circle cx="0" cy="2" r="1" fill="#A08010"/>
+</svg>

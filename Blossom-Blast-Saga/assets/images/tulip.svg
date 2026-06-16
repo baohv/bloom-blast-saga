@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 64 64">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#D4B030"/>
+      <stop offset="50%" stop-color="#FFD93D"/>
+      <stop offset="100%" stop-color="#FFE680"/>
+    </linearGradient>
+  </defs>
+  <!-- U-shaped cup -->
+  <path d="M-18,10 C-22,-5 -22,-20 -10,-25 C-4,-27 0,-22 0,-18 C0,-22 4,-27 10,-25 C22,-20 22,-5 18,10 Z" fill="url(#g)" stroke="#D4B030" stroke-width="1.5"/>
+  <!-- Inner highlight -->
+  <path d="M-10,4 C-13,-5 -12,-15 -5,-18 C-2,-19 2,-19 5,-18 C12,-15 13,-5 10,4 Z" fill="#FFE680" opacity="0.5"/>
+  <!-- Stamen -->
+  <circle cx="0" cy="-2" r="3" fill="#C8A020"/>
+  <circle cx="-8" cy="-6" r="1.5" fill="#A08010"/>
+  <circle cx="0" cy="-10" r="1.5" fill="#A08010"/>
+  <circle cx="8" cy="-6" r="1.5" fill="#A08010"/>
+</svg>
