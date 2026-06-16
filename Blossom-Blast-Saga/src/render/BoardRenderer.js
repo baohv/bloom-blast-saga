@@ -187,6 +187,57 @@ class BoardRenderer {
       ctx.drawImage(img, -s / 2 + pad, -s / 2 + pad, s - pad * 2, s - pad * 2);
     }
 
+    // Summer: sun-charged glow
+    if (tile.special === 'charged') {
+      ctx.beginPath();
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 215, 0, 0.15)';
+      ctx.fill();
+      ctx.shadowColor = '#FFD700';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(0, 0, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFD700';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // Winter: frozen tile ice border
+    if (tile.special === 'frozen') {
+      ctx.strokeStyle = tile.hp > 1 ? 'rgba(100, 200, 255, 0.6)' : 'rgba(100, 200, 255, 0.3)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-14, -14, 28, 28);
+      if (tile.hp <= 1) {
+        // Crack visual for cracked ice (hp=1)
+        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-10, -10);
+        ctx.lineTo(0, -5);
+        ctx.lineTo(10, -12);
+        ctx.stroke();
+      }
+    }
+
+    // Autumn: leaf cover overlay
+    if (tile.leafCovered) {
+      ctx.fillStyle = '#8B4513';
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 12, 7, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#A0522D';
+      ctx.beginPath();
+      ctx.ellipse(-2, 2, 8, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Stem
+      ctx.strokeStyle = '#5D3A1A';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(2, -3);
+      ctx.lineTo(6, -8);
+      ctx.stroke();
+    }
+
     ctx.restore();
   }
 

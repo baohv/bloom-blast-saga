@@ -108,6 +108,11 @@ export class GameplayScene {
     this._winTimeoutId = null;
     this._loseTimeoutId = null;
 
+    /** @private Hint system — idle timer for path hint. */
+    this._idleTimer = 0;
+    this._hintPath = null;
+    this._hintActive = false;
+
     /** @private Game flow state machine. */
     this._phase = 'idle'; // idle | matching | filling | cascade | bloom | win | lose
     this._phaseTimer = 0;
@@ -191,6 +196,9 @@ export class GameplayScene {
     this._stalemateButtons = [];
     this._animCount = 0;
     this._animTotal = 0;
+    this._idleTimer = 0;
+    this._hintPath = null;
+    this._hintActive = false;
 
     // Parse target flower from special array
     this._targetFlower = null;
@@ -276,7 +284,11 @@ export class GameplayScene {
     // Phase-specific update logic
     switch (this._phase) {
       case 'idle':
-        // Waiting for player input — nothing to do
+        // Hint system: track idle timer, show hint after 10s
+        this._idleTimer += dt;
+        if (this._idleTimer > 10000 && !this._hintActive) {
+          this._showHint();
+        }
         break;
 
       case 'matching':
@@ -341,6 +353,11 @@ export class GameplayScene {
       this._renderStalemateOverlay(ctx, w, h);
     }
 
+    // Hint: pulsing glow on valid connect path after 10s idle
+    if (this._hintActive && this._hintPath && this._hintPath.length >= 3) {
+      this._renderHintPath(ctx);
+    }
+
     // During matching phase, ensure matched tiles show visual feedback
     // (the tile objects have their `matched` and `scale`/`alpha` props updated
     // by tweens; BoardRenderer reads them each frame.)
@@ -371,6 +388,7 @@ export class GameplayScene {
    * @param {Array<{row:number, col:number}>} path
    */
   _onDragEnd(path) {
+    this._clearHint(); // player interacted — hide hint
     if (this._phase !== 'idle') return;
     if (!path || path.length < MIN_MATCH) return;
 
@@ -1191,5 +1209,74 @@ export class GameplayScene {
       window.gameState.level = this._levelData ? this._levelData.id : 1;
       window.gameState.stars = this.state.stars;
     }
+  }
+
+  // ── Hint System ────────────────────────────────────────────────────
+
+  /** Hint display duration in ms. */
+  _showHint() {
+    if (this._phase !== 'idle') return;
+    const cascades = findMatches(this.board);
+    if (!cascades || cascades.length === 0) return;
+
+    // Pick the longest match group as the hint path
+    const longest = cascades.reduce((a, b) => (a.length >= b.length ? a : b));
+    this._hintPath = longest.slice(0, Math.min(longest.length, 5));
+    this._hintActive = true;
+
+    // Reset idle timer so hint doesn't flash every frame
+    this._idleTimer = 0;
+  }
+
+  /**
+   * Reset the hint when the player interacts.
+   * Called from input handlers.
+   */
+  _clearHint() {
+    this._hintActive = false;
+    this._hintPath = null;
+    this._idleTimer = 0;
+  }
+
+  /**
+   * Render the hint path as a pulsing glow.
+   * @private
+   */
+  _renderHintPath(ctx) {
+    if (!this._hintPath || this._hintPath.length < 3) return;
+    const ox = gridOffsetX(this._canvasWidth);
+    const pulse = 0.4 + Math.sin(Date.now() * 0.005) * 0.3;
+
+    ctx.save();
+    ctx.globalAlpha = pulse;
+
+    // Draw connecting line
+    ctx.beginPath();
+    for (let i = 0; i < this._hintPath.length; i++) {
+      const px = ox + this._hintPath[i].col * TILE_SIZE + TILE_SIZE / 2;
+      const py = GRID_Y + this._hintPath[i].row * TILE_SIZE + TILE_SIZE / 2;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = '#FFD700';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = '#FFD700';
+    ctx.shadowBlur = 15;
+    ctx.stroke();
+
+    // Draw dots on tiles
+    for (const pos of this._hintPath) {
+      const px = ox + pos.col * TILE_SIZE + TILE_SIZE / 2;
+      const py = GRID_Y + pos.row * TILE_SIZE + TILE_SIZE / 2;
+      ctx.beginPath();
+      ctx.arc(px, py, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFD700';
+      ctx.shadowBlur = 10;
+      ctx.fill();
+    }
+
+    ctx.restore();
   }
 }

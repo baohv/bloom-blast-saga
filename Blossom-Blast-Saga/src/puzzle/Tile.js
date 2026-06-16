@@ -80,6 +80,7 @@ export function createTile(row, col, type, special = null) {
     state: TILE_STATE.IDLE,
     special,
     hp: special === TILE_SPECIAL.FROZEN ? 2 : 1,
+    leafCovered: false, // Autumn world: tile hidden under leaf
     alpha: 1,
     scale: 1,
     y: row * 64,
