@@ -7,8 +7,8 @@
  * @module PowerUp
  */
 
-import { Board, ROWS, COLS } from './Board.js';
-import { TILE_TYPES, TILE_STATE, TILE_SPECIAL } from './Tile.js';
+import { ROWS, COLS } from './Board.js';
+import { TILE_STATE } from './Tile.js';
 
 export const POWER_UPS = {
   watering_can: {
@@ -68,6 +68,7 @@ function _wateringCan(board, center) {
         tile.special = null;
         tile.hp = 1;
         tile.state = TILE_STATE.IDLE;
+        tile.leafCovered = false;
         affected++;
       }
     }

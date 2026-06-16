@@ -495,7 +495,13 @@ export class GameplayScene {
   _afterMatchAnimation() {
     const matchLength = this._matchedPositions.length;
 
-    // 1. Remove matched tiles from board and track progress
+    // 1a. Capture matched tiles for seasonal rules BEFORE removing them
+    //     (season rules need the tile objects, not null positions)
+    const _matchedTileObjects = this._matchedPositions
+      .map(p => this.board.getTile(p.row, p.col))
+      .filter(Boolean);
+
+    // 1b. Remove matched tiles from board and track progress
     let actualRemoved = 0;
     for (const pos of this._matchedPositions) {
       const tile = this.board.getTile(pos.row, pos.col);
@@ -549,11 +555,9 @@ export class GameplayScene {
     const bloomEvent = this.bloomMeter.addFill(fillAmount);
 
     // 5. Apply seasonal rule (e.g., Summer: charge tiles, Autumn: drop leaves)
-    if (this._matchedPositions.length > 0) {
-      const matchedTiles = this._matchedPositions
-        .map(p => this.board.getTile(p.row, p.col))
-        .filter(Boolean);
-      this.seasonManager.applyMove(this.board, matchedTiles);
+    // Uses _matchedTileObjects captured before removal in step 1a
+    if (_matchedTileObjects.length > 0) {
+      this.seasonManager.applyMove(this.board, _matchedTileObjects);
     }
 
     // 6. Decrement move

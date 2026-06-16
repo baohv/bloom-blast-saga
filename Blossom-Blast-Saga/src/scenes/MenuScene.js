@@ -65,7 +65,8 @@ export class MenuScene {
 
     // Store button bounds for hit testing
     this.buttons = [
-      { id: 'play', x: 240, y: 420, w: 200, h: 56 },
+      { id: 'play', x: 240, y: 400, w: 200, h: 52 },
+      { id: 'daily', x: 240, y: 470, w: 200, h: 44 },
     ];
 
     bus.on('canvas-click', this._onClick);
@@ -172,10 +173,13 @@ export class MenuScene {
       ctx.restore();
     }
 
-    // ── Play button ───────────────────────────────────────────────
-    const btn = this.buttons[0];
-    if (btn) {
-      this._drawButton(ctx, btn.x, btn.y, btn.w, btn.h, 'Play', '#FF6B8A');
+    // ── Buttons ───────────────────────────────────────────────────
+    for (const btn of this.buttons) {
+      if (btn.id === 'play') {
+        this._drawButton(ctx, btn.x, btn.y, btn.w, btn.h, 'Play', '#FF6B8A');
+      } else if (btn.id === 'daily') {
+        this._drawButton(ctx, btn.x, btn.y, btn.w, btn.h, 'Daily Challenge', '#6BCB77');
+      }
     }
 
     // ── Version ───────────────────────────────────────────────────

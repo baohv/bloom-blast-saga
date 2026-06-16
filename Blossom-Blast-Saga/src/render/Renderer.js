@@ -8,7 +8,6 @@
 import BoardRenderer from './BoardRenderer.js';
 import UIRenderer from './UIRenderer.js';
 import { particles } from './ParticleSystem.js';
-import { BG_COLOR } from '../config.js';
 
 /** Seasonal background gradients */
 const SEASON_GRADIENTS = {

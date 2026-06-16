@@ -1,5 +1,7 @@
 // Season rule interface: { applyMove(board, tiles), onBloom(board), getModifiers() }
 
+import { ROWS, COLS } from '../puzzle/Board.js';
+
 export const SpringRules = {
   name: 'spring',
   applyMove(board, matchedTiles) {
@@ -7,16 +9,12 @@ export const SpringRules = {
     // a bonus vine tile in an adjacent empty cell
     for (const tile of matchedTiles) {
       if (Math.random() < 0.3) {
-        const neighbors = board.getNeighbors(tile.row, tile.col);
-        const empty = neighbors.filter(n => n === null);
-        // neighbors returns null for out-of-bounds or empty cells
-        // We need actual grid positions for empty cells
         const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
         const empties = [];
         for (const [dr, dc] of dirs) {
           const r = tile.row + dr;
           const c = tile.col + dc;
-          if (r >= 0 && r < 9 && c >= 0 && c < 7 && !board.getTile(r, c)) {
+          if (r >= 0 && r < ROWS && c >= 0 && c < COLS && !board.getTile(r, c)) {
             empties.push({ row: r, col: c });
           }
         }
@@ -38,7 +36,7 @@ export const SpringRules = {
         for (const [dr, dc] of dirs) {
           const r = tile.row + dr;
           const c = tile.col + dc;
-          if (r >= 0 && r < 9 && c >= 0 && c < 7 && !board.getTile(r, c)) {
+          if (r >= 0 && r < ROWS && c >= 0 && c < COLS && !board.getTile(r, c)) {
             empties.push({ row: r, col: c });
           }
         }

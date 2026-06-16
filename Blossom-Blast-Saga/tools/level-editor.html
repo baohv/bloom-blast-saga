@@ -176,6 +176,11 @@ function generateJson() {
   if (document.getElementById('isBoss').checked) special.push('boss');
   if (document.getElementById('isTutorial').checked) special.push('tutorial');
   if (document.getElementById('isDaily').checked) special.push('daily');
+  // Auto-add clear:flower when targetType is clearFlowers
+  if (targetType === 'clearFlowers' && flowers.length > 0) {
+    const clearFlower = flowers[0] || 'rose';
+    special.push('clear:' + clearFlower);
+  }
 
   const hasGrid = grid.some(r => r.some(c => c !== null));
   const level = { id, moves, targetType, targetValue, flowers };

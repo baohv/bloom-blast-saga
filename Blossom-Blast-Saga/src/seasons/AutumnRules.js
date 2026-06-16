@@ -1,5 +1,7 @@
 // Season rule interface: { applyMove(board, tiles), onBloom(board), getModifiers() }
 
+import { ROWS, COLS } from '../puzzle/Board.js';
+
 export const AutumnRules = {
   name: 'autumn',
 
@@ -10,8 +12,8 @@ export const AutumnRules = {
   applyMove(board) {
     // After a match, 1-2 random empty cells get covered by a leaf
     const empties = [];
-    for (let r = 0; r < 9; r++) {
-      for (let c = 0; c < 7; c++) {
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
         const tile = board.grid[r][c];
         if (tile && tile.state === 'idle' && !tile.leafCovered && Math.random() < 0.05) {
           tile.leafCovered = true;

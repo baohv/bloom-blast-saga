@@ -21,7 +21,7 @@ import { MenuScene } from './scenes/MenuScene.js';
 import { LevelIntroScene } from './scenes/LevelIntroScene.js';
 import { GameplayScene } from './scenes/GameplayScene.js';
 import { LevelCompleteScene } from './scenes/LevelCompleteScene.js';
-import { getNextUnplayedLevel, getLevel, getLevelCount } from './data/levels.js';
+import { getNextUnplayedLevel } from './data/levels.js';
 import { generateEndlessLevel, generateDailyChallenge, isEndlessLevel } from './data/procedural.js';
 import { save } from './core/SaveManager.js';
 
