@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.env
+.env.local
+_bmad-output/implementation-artifacts/
+_bmad/custom/config.user.toml
