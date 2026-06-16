@@ -18,6 +18,7 @@ import { TILE_STATE, TILE_COLORS, TILE_SPECIAL } from '../puzzle/Tile.js';
 import { findMatches, hasValidConnectPath } from '../puzzle/MatchDetector.js';
 import { BloomMeter } from '../puzzle/BloomMeter.js';
 import { evaluateChain, activateSeedTile, burstSeed } from '../puzzle/ChainBonus.js';
+import { SeasonManager } from '../seasons/SeasonManager.js';
 import { InputManager } from '../input/InputManager.js';
 import { getLevel } from '../data/levels.js';
 import { tween } from '../render/Tween.js';
@@ -107,6 +108,7 @@ export class GameplayScene {
     this._bloomTimeoutId = null;
     this._winTimeoutId = null;
     this._loseTimeoutId = null;
+    this.seasonManager = new SeasonManager();
 
     /** @private Hint system — idle timer for path hint. */
     this._idleTimer = 0;
@@ -211,6 +213,9 @@ export class GameplayScene {
     }
 
     // Create the board (restricts flower types based on level configuration)
+    // Set season for rule dispatching
+    this.seasonManager.setSeason(this._levelData.season || 'spring');
+
     this.board = new Board({
       flowerTypes: this._levelData.flowers,
     });
@@ -543,7 +548,15 @@ export class GameplayScene {
     const fillAmount = fillIdx >= 0 ? CHAIN_FILL[fillIdx] : 0;
     const bloomEvent = this.bloomMeter.addFill(fillAmount);
 
-    // 5. Decrement move
+    // 5. Apply seasonal rule (e.g., Summer: charge tiles, Autumn: drop leaves)
+    if (this._matchedPositions.length > 0) {
+      const matchedTiles = this._matchedPositions
+        .map(p => this.board.getTile(p.row, p.col))
+        .filter(Boolean);
+      this.seasonManager.applyMove(this.board, matchedTiles);
+    }
+
+    // 6. Decrement move
     this.state.movesRemaining--;
 
     // 6. Check win/loss before filling (score target may have been reached)
@@ -568,6 +581,9 @@ export class GameplayScene {
   _triggerBloomSequence() {
     this._phase = 'bloom';
     this.state.score += BLOOM_BONUS_POINTS;
+
+    // Apply seasonal bloom rule (e.g., Summer: consume charged, Autumn: uncover leaves)
+    this.seasonManager.onBloom(this.board);
 
     // Visual effects
     this._bloomActive = true;
