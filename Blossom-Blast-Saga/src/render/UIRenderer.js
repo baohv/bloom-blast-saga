@@ -55,12 +55,6 @@ class UIRenderer {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillText(text, this.canvasWidth / 2, 12);
 
-    // Subtitle — per UX: "SCORE" label below
-    ctx.font = `12px ${FONT}`;
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    ctx.shadowBlur = 0;
-    ctx.fillText('SCORE', this.canvasWidth / 2, 52);
-
     ctx.restore();
   }
 
@@ -128,19 +122,19 @@ class UIRenderer {
     const x = 16;
     const y = 14;
 
-    ctx.font = `bold 24px ${FONT}`;
+    // Heart icon
+    ctx.font = '22px ' + FONT;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.shadowColor = 'rgba(0,0,0,0.5)';
     ctx.shadowBlur = 3;
     ctx.shadowOffsetY = 1;
-    ctx.fillStyle = remaining <= 3 ? '#FF6B6B' : '#FFFFFF';
-    ctx.fillText(`${remaining}`, x, y);
+    ctx.fillStyle = remaining <= 3 ? '#FF6B6B' : '#FF6B8A';
+    ctx.fillText('❤️', x, y);
 
-    ctx.font = `10px ${FONT}`;
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    ctx.shadowBlur = 0;
-    ctx.fillText('MOVES', x, y + 28);
+    // Number next to heart
+    ctx.font = `bold 22px ${FONT}`;
+    ctx.fillText(`${remaining}`, x + 28, y);
 
     ctx.restore();
   }

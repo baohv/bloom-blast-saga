@@ -183,7 +183,7 @@ class Renderer {
     ctx.save();
 
     // Cache timestamp once for all seasonal animations (avoids 8+ _now calls)
-    const _now = _now;
+    const _now = Date.now();
 
     switch (this.season) {
       case 'spring':
